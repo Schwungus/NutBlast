@@ -80,7 +80,7 @@ else()
 
     FetchContent_Declare(datachannel
         GIT_REPOSITORY https://github.com/paullouisageneau/libdatachannel.git
-        GIT_TAG v0.24.6
+        GIT_TAG v0.25.0
         EXCLUDE_FROM_ALL)
 
     FetchContent_MakeAvailable(datachannel)
