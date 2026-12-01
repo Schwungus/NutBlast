@@ -46,6 +46,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Update apt package index (Linux)
+        if: matrix.os == 'ubuntu-latest'
         run: sudo apt-get update
 
       - name: Install dependencies (Linux)
