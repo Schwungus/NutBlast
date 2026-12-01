@@ -64,7 +64,7 @@ jobs:
           version: latest
           actions-cache-folder: emsdk-cache
 
-      - name: Set up MSVC (${{ matrix.name }})
+      - name: Set up MSVC (Windows x32/x64)
         if: matrix.os == 'windows-latest'
         uses: ilammy/msvc-dev-cmd@v1
         with:
