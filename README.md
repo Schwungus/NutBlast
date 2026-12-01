@@ -116,4 +116,5 @@ If you ever get stuck, make sure to [RTFM](#introductory-lecture), and take anot
 ## Random notes
 
 1. You can connect to a locally running instance of the NutBlaster by setting the NutBlaster address to [ws://localhost:36900](ws://localhost:36900). You can also set the `NUTBLAST_DEV_LOCALHOST` CMake variable to `ON` in your `CMakeCache.txt`; after rebuild, it'll replace the default NutBlaster address with the localhost one.
-2. TODO: document NutBlaster self-hosting & usage.
+2. If you're having trouble connecting to your friends or experiencing severe lag due to relaying, you can use a "classic VPN" like [Hamachi](https://vpn.net), [ZeroTier One](https://www.zerotier.com/one) (works on Linux!), or [Radmin VPN](https://www.radmin-vpn.com). Make sure everyone is in the same network, and join the lobby as usual: the library will pick up your VPN interface automagically and advertise it to other peers.
+3. TODO: document NutBlaster self-hosting & usage.
