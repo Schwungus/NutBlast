@@ -45,6 +45,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
+      - name: Update apt package index (Linux)
+        run: sudo apt-get update
+
       - name: Install dependencies (Linux)
         uses: awalsh128/cache-apt-pkgs-action@latest
         if: matrix.os == 'ubuntu-latest'
