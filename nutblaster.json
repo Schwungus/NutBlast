@@ -1,4 +1,5 @@
 {
+    "trust_reverse_proxy_xff": false,
     "ice_servers": [
         {
             "hostname": "stun1.l.google.com:19302",
