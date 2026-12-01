@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   push:
     tags-ignore: [rolling]
+    branches: ["*"]
     paths:
       - .github/workflows/verify-this-builds.yml
       - CMakeLists.txt
