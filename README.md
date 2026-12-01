@@ -31,6 +31,12 @@ You can **set up your VPN client to ignore NutBlast-powered games** rather than 
 
 This advice isn't guaranteed to fix your connectivity, but it's a good starting point for figuring out what exactly is wrong with your setup.
 
+## The `v1` guarantee
+
+NutBlast has reached sufficient maturity to solidify its core APIs. No content will be cut, moved, renamed, or added since the `v1` release unless it retains 100% backwards compatibility with preexisting code that is using this client library.
+
+But just to make myself clear: adding brand-new features without relying on existing APIs being changed, or modifying backend code without breaking clients, is normal and to be expected. The latter especially, in the case of adjusting bandwidth limits or proofing against server abuse.
+
 ## Introductory lecture
 
 This library implements peer-to-peer networking, where **players directly communicate to each other** instead of completely relying on a server. It's a complex model, and it could be counterproductive to use if you don't know what you're doing.
@@ -67,7 +73,7 @@ include(FetchContent)
 
 FetchContent_Declare(NutBlast
     GIT_REPOSITORY https://github.com/Schwungus/NutBlast.git
-    GIT_TAG master) # you can use a specific commit hash here
+    GIT_TAG v1) # you can use a specific git commit hash here too
 FetchContent_MakeAvailable(NutBlast)
 
 add_executable(MyGame main.c) # your game's CMake target goes here
