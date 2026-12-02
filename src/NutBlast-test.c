@@ -40,8 +40,6 @@
 #define EMS (0)
 #endif
 
-static const char* names[] = {"Ninja", "Marsoyob", "Trollga", "Ficus", "Caccus", "jrb012345", "Utley"};
-
 static const char* motds[] = {
     "When life gives you lemons, make lemonade.",
     "Live every day like it's your last.",
