@@ -16,6 +16,10 @@
     },
     "prettier.enable": false,
     "rewrap.wrappingColumn": 120,
+    "editor.wordWrapColumn": 120,
+    "[markdown]": {
+        "editor.wordWrap": "wordWrapColumn",
+    },
     "[c]": {
         "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd"
     },
