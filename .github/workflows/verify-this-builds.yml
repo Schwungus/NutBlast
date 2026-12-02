@@ -86,14 +86,19 @@ jobs:
 
       - name: Configure
         shell: bash
+        env:
+          MATRIX_NAME: ${{ matrix.name }}
         run: |
-          [[ "${{ matrix.name == 'HTML5' && '1' || '0' }}" == "1" ]] && \
-            source "${{ github.workspace }}/emsdk-cache/emsdk-main/emsdk_env.sh"
+          FLAGS=(-G Ninja -S . -B build
+                 -D CMAKE_BUILD_TYPE=Release
+                 -D NUTBLAST_BUILD_TEST=ON)
 
-          ${{ matrix.name == 'HTML5' && 'emcmake ' || '' }} cmake \
-            -G Ninja -S . -B build \
-            -D CMAKE_BUILD_TYPE=Release \
-            -D NUTBLAST_BUILD_TEST=ON
+          if [[ "$MATRIX_NAME" == HTML5 ]]; then
+            source "$GITHUB_WORKSPACE/emsdk-cache/emsdk-main/emsdk_env.sh"
+            emcmake cmake "${FLAGS[@]}"
+          else
+            cmake "${FLAGS[@]}"
+          fi
 
       - name: Build
         run: cmake --build build --target NutBlast-test
