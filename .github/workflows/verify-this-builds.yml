@@ -99,4 +99,5 @@ jobs:
           fi
 
       - name: Build
+        shell: bash
         run: cmake --build build --target NutBlast-test
