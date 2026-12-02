@@ -546,7 +546,7 @@ namespace NutBlast {
         tmp.reserve(lobers.size());
 
         for (const auto& lober : lobers) {
-            tmp.push_back({});
+            tmp.emplace_back();
 
             LobbyInfo& tlob = tmp.back();
 
@@ -554,7 +554,7 @@ namespace NutBlast {
             tlob.fields.reserve(read_meta.size());
 
             for (const auto& [key, value] : read_meta.items()) {
-                tlob.fields.push_back({key, value.get<std::string>()});
+                tlob.fields.emplace_back(key, value.get<std::string>());
 
                 tlob.meta.push_back({
                     .key = tlob.fields.back().first.c_str(),
