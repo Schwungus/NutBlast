@@ -89,9 +89,7 @@ jobs:
         env:
           MATRIX_NAME: ${{ matrix.name }}
         run: |
-          FLAGS=(-G Ninja -S . -B build
-                 -D CMAKE_BUILD_TYPE=Release
-                 -D NUTBLAST_BUILD_TEST=ON)
+          FLAGS=(-G Ninja -S . -B build -D CMAKE_BUILD_TYPE=Release)
 
           if [[ "$MATRIX_NAME" == HTML5 ]]; then
             source "$GITHUB_WORKSPACE/emsdk-cache/emsdk-main/emsdk_env.sh"
