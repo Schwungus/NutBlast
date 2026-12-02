@@ -37,10 +37,10 @@ where
         return Err(de::Error::custom(msg));
     }
 
-    let bad = |c: char| !c.is_ascii_alphanumeric() && !['-', '_', '.', ' '].contains(&c);
+    let bad = |c: char| !c.is_ascii() || c.is_control();
 
     if gid.chars().any(bad) {
-        let msg = format!("game ID must be alphanumeric");
+        let msg = format!("game ID must be ASCII without control character");
         return Err(de::Error::custom(msg));
     }
 

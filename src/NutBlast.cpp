@@ -443,6 +443,7 @@ namespace NutBlast {
                     {"gid", our_gid},
                     {"limit", listing_limit},
                 });
+
                 break;
             case Mode::Join:
                 send({
@@ -451,6 +452,7 @@ namespace NutBlast {
                     {"lid", our_lid},
                     {"player_meta", player_meta},
                 });
+
                 break;
             case Mode::Host:
             case Mode::IDGAF:
@@ -462,6 +464,7 @@ namespace NutBlast {
                     {"player_meta", player_meta},
                     {"lobby_meta", lobby_meta},
                 });
+
                 break;
             }
         });
