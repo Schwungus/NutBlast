@@ -1,0 +1,8 @@
+[package]
+name = "nutblast-rs"
+version = "0.1.0"
+edition = "2024"
+
+[build-dependencies]
+cmake = "0.1.58"
+bindgen = "0.73.2"

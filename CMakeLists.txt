@@ -10,9 +10,6 @@ option(NUTBLAST_DEV_LOCALHOST "Connect to ws://localhost:36900 by default?" OFF)
 set(NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE ${BUILD_SHARED_LIBS})
 set(BUILD_SHARED_LIBS OFF)
 
-set(NB_CMAKE_SKIP_INSTALL_RULES_ORIGINAL_VALUE ${CMAKE_SKIP_INSTALL_RULES})
-set(CMAKE_SKIP_INSTALL_RULES ON)
-
 if(PROJECT_IS_TOP_LEVEL AND EMSCRIPTEN AND NUTBLAST_BUILD_TEST)
     set(CMAKE_EXECUTABLE_SUFFIX ".html")
     set(PLATFORM Web CACHE INTERNAL "")
@@ -34,8 +31,7 @@ set_property(TARGET NutBlast PROPERTY COMPILE_WARNING_AS_ERROR ON)
 FetchContent_Declare(json
     GIT_REPOSITORY https://github.com/nlohmann/json.git
     GIT_TAG v3.12.0
-    OVERRIDE_FIND_PACKAGE
-    EXCLUDE_FROM_ALL)
+    OVERRIDE_FIND_PACKAGE)
 
 FetchContent_MakeAvailable(json)
 list(APPEND NB_LIBS nlohmann_json::nlohmann_json)
@@ -53,6 +49,7 @@ set(ENABLE_TESTING OFF CACHE INTERNAL "")
 set(INSTALL_DEPS_LIBS OFF CACHE INTERNAL "")
 set(USE_STATIC_MBEDTLS_LIBRARY ON CACHE INTERNAL "")
 set(DISABLE_CONSENT_FRESHNESS ON CACHE INTERNAL "")
+set(DISABLE_PACKAGE_CONFIG_AND_INSTALL OFF CACHE INTERNAL "")
 
 set(MBEDTLS_TARGET_PREFIX "" CACHE INTERNAL "")
 set(MBEDTLS_USER_CONFIG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/mbedtls.h CACHE INTERNAL "")
@@ -60,8 +57,7 @@ set(MBEDTLS_USER_CONFIG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/mbedtls.h CACHE INT
 if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
         GIT_REPOSITORY https://github.com/paullouisageneau/datachannel-wasm.git
-        GIT_TAG f9200eb942f66ddbfecf088ce7122d095aca1c3e
-        EXCLUDE_FROM_ALL)
+        GIT_TAG f9200eb942f66ddbfecf088ce7122d095aca1c3e)
 
     FetchContent_MakeAvailable(datachannel-wasm)
     list(APPEND NB_LIBS datachannel-wasm)
@@ -72,22 +68,24 @@ if(EMSCRIPTEN)
 else()
     FetchContent_Declare(MbedTLS
         URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
-        URL_HASH SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b
-        EXCLUDE_FROM_ALL)
+        URL_HASH SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b)
 
     FetchContent_MakeAvailable(MbedTLS)
     add_library(MbedTLS::MbedTLS ALIAS mbedtls)
 
     FetchContent_Declare(datachannel
         GIT_REPOSITORY https://github.com/paullouisageneau/libdatachannel.git
-        GIT_TAG v0.24.9
-        EXCLUDE_FROM_ALL)
+        GIT_TAG v0.24.9)
 
     FetchContent_MakeAvailable(datachannel)
     list(APPEND NB_LIBS datachannel-static)
 endif()
 
 target_link_libraries(NutBlast PRIVATE ${NB_LIBS})
+
+install(TARGETS NutBlast ${NB_LIBS}
+    ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+    PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 if(NUTBLAST_BUILD_TEST)
     # a personal raylib fork that skips `-sEXPORTED_RUNTIME_METHODS=...` entirely for emscripten
@@ -96,13 +94,11 @@ if(NUTBLAST_BUILD_TEST)
 
     FetchContent_Declare(raylib
         GIT_REPOSITORY https://github.com/nonk123/raylib.git
-        GIT_TAG 58ae9b2961cb7f14b57b70d1e40b802cb7fba0bf
-        EXCLUDE_FROM_ALL)
+        GIT_TAG 58ae9b2961cb7f14b57b70d1e40b802cb7fba0bf)
 
     FetchContent_Declare(S_tructures
         GIT_REPOSITORY https://github.com/Schwungus/S_tructures.git
-        GIT_TAG 76e7bc5b6c0604149d3a4cad01af3a8f1c8bb777
-        EXCLUDE_FROM_ALL)
+        GIT_TAG 76e7bc5b6c0604149d3a4cad01af3a8f1c8bb777)
 
     FetchContent_MakeAvailable(raylib S_tructures)
 
@@ -126,5 +122,4 @@ if(NUTBLAST_BUILD_TEST)
     endif()
 endif()
 
-set(CMAKE_SKIP_INSTALL_RULES ${NB_CMAKE_SKIP_INSTALL_RULES_ORIGINAL_VALUE})
 set(BUILD_SHARED_LIBS ${NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE})
