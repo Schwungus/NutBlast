@@ -38,14 +38,14 @@ extern "C" {
 
 #define NUTBLAST_DEFAULT_SERVER (NUTBLAST_DEV_LOCALHOST ? "ws://localhost:36900/" : "wss://nutblast.schwung.us/v1")
 
-// NOTE: make sure to sync these limits with `src/main.rs`.
+// make sure to sync these limits with the rust backend:
 
 #define NUTBLAST_MAX_PLAYERS (16)
 #define NUTBLAST_MAX_FIELDS (16)
 #define NUTBLAST_FIELD_NAME_MAX (255)
 #define NUTBLAST_FIELD_VALUE_MAX (1023)
 
-// NOTE: same with these field and error macros for any special behavior:
+// simile with these field and error macros:
 
 /// A universally agreed upon "lobby name" field.
 #define NUTBLAST_FIELD_LOBBY_NAME "NutBlast.lobby.name"
@@ -75,7 +75,7 @@ extern "C" {
 /// Attempted to host a lobby with an occupied ID.
 #define NUTBLAST_ERROR_LOBBY_EXISTS "lobby_exists"
 
-/// Attempted to join a lobby with a non-existant ID.
+/// Attempted to join by a lobby ID that doesn't map to an existing lobby.
 #define NUTBLAST_ERROR_LOBBY_NOT_FOUND "lobby_not_found"
 
 /// Attempted to join a full lobby.
