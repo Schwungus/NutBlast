@@ -6,7 +6,7 @@ on:
     tags-ignore: [rolling]
     branches: ["*"]
     paths:
-      - .github/workflows/verify-this-builds.yml
+      - .github/workflows/assemble-unity-slop.yml
       - CMakeLists.txt
       - src/**
       - include/**
@@ -20,18 +20,27 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
-            name: Linux
+          - name: Linux
+            os: ubuntu-latest
             compiler: GCC
-          - os: windows-latest
-            name: Win32
+            unity-bin: Linux/x86_64
+            unity-so: libNutBlast.a
+
+          - name: Win32
+            os: windows-latest
             compiler: MSVC
-          - os: windows-latest
-            name: Win64
+
+          - name: Win64
+            os: windows-latest
             compiler: MSVC
-          - os: ubuntu-latest
-            name: HTML5
+            unity-bin: Windows/x86_64
+            unity-so: NutBlast.dll
+
+          - name: HTML5
+            os: ubuntu-latest
             compiler: Emscripten
+            unity-bin: WebGL
+            unity-so: libNutBlast.a
 
     env:
       CACHE_BUST: 3
@@ -66,7 +75,7 @@ jobs:
         uses: emscripten-core/setup-emsdk@main
         if: matrix.compiler == 'emscripten'
         with:
-          version: latest
+          version: 4.0.19
           actions-cache-folder: emsdk-cache
 
       - name: Set up MSVC (Windows x32/x64)
@@ -91,6 +100,10 @@ jobs:
         run: |
           FLAGS=(-G Ninja -S . -B build -D CMAKE_BUILD_TYPE=Release)
 
+          if [[ "$MATRIX_NAME" == "Linux" || "$MATRIX_NAME" == "Win64" ]]; then
+            FLAGS+=(-D NUTBLAST_LIBRARY_TYPE=SHARED)
+          fi
+
           if [[ "$MATRIX_NAME" == HTML5 ]]; then
             source "$GITHUB_WORKSPACE/emsdk-cache/emsdk-main/emsdk_env.sh"
             emcmake cmake "${FLAGS[@]}"
@@ -101,3 +114,46 @@ jobs:
       - name: Build
         shell: bash
         run: cmake --build build --target NutBlast-test
+
+      - name: Assemble Unity artifact
+        shell: bash
+        if: matrix.unity-bin
+        env:
+          UNITY_BIN: ${{ matrix.unity-bin }}
+          UNITY_SO: ${{ matrix.unity-so }}
+        run: |
+          mkdir -vp "Plugins/$UNITY_BIN"
+          cp -vr "build/$UNITY_SO" "Plugins/$UNITY_BIN"
+
+      - name: Add the monkey-patch for WebGL
+        shell: bash
+        if: matrix.name == 'HTML5'
+        run: |
+          cp -vr src/monke.js "Plugins/$UNITY_BIN/monke.jspre"
+
+      - name: Upload Unity artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: unity-${{ matrix.name }}
+          path: Plugins
+
+  assemble-unity-package:
+    name: Assemble a Unity package bundle
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: unity-*
+          merge-multiple: true
+          path: unity/Runtime
+
+      - name: Upload Unity artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: unity-full
+          path: unity/**
+          retention-days: 90
