@@ -34,7 +34,7 @@ FetchContent_Declare(json
     OVERRIDE_FIND_PACKAGE)
 
 FetchContent_MakeAvailable(json)
-list(APPEND NB_LIBS nlohmann_json::nlohmann_json)
+list(APPEND NB_LIBS nlohmann_json)
 
 set(USE_SYSTEM_JSON ON CACHE INTERNAL "")
 set(USE_SYSTEM_SRTP OFF CACHE INTERNAL "")
