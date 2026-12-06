@@ -64,7 +64,7 @@ typedef struct {
 static TinyMap players = {0};
 static NutBlast_LobbyID existing_lobby = 0;
 
-extern bool NutBlast_DEBUG_IgnoreSDP;
+extern bool NutBlast_DEBUG_IgnoreSDP, NutBlast_DEBUG_ForceRelay;
 extern void NutBlast_DEBUG_CloseConnection(NutBlast_PlayerID);
 
 static void reset(void) {
@@ -127,6 +127,9 @@ static void draw_gui(void) {
         DrawText("-SDP", pad, pad + fs, fs, RED);
     else
         DrawText("+SDP", pad, pad + fs, fs, BLACK);
+
+    if (NutBlast_DEBUG_ForceRelay)
+        DrawText("RRR", pad, pad + fs * 2, fs, RED);
 
     y = GetScreenHeight() - fs * 2 - pad;
     DrawText("H to host, J to join, I to idgaf, K to reset, P to kys, O to sever peers", pad, y, fs, BLACK);
@@ -294,6 +297,9 @@ int main(int argc, char* argv[]) {
 
         if (IsKeyPressed(KEY_M))
             NutBlast_DEBUG_IgnoreSDP = !NutBlast_DEBUG_IgnoreSDP;
+
+        if (IsKeyPressed(KEY_B))
+            NutBlast_DEBUG_ForceRelay = !NutBlast_DEBUG_ForceRelay;
 
         move_our_rect();
         send_our_position();

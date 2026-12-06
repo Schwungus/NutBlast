@@ -104,7 +104,8 @@ pub enum IceServerKind {
 
 #[derive(Clone, Deserialize, Serialize)]
 pub struct IceServer {
-    #[serde(rename(serialize = "urls"))] // TODO: rename to `hostname` on the client
+    // we're stuck with clients expecting "urls" not "hostname" ☹️
+    #[serde(rename(serialize = "urls"))]
     pub hostname: String,
     pub kind: IceServerKind,
     #[serde(flatten)]

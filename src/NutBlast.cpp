@@ -53,6 +53,7 @@
 
 extern "C" {
     bool NutBlast_DEBUG_IgnoreSDP = false;
+    bool NutBlast_DEBUG_ForceRelay = false;
 }
 
 namespace NutBlast {
@@ -580,7 +581,12 @@ namespace NutBlast {
                 rtc_config = rtc::Configuration();
 #ifndef __EMSCRIPTEN__
                 rtc_config.enableIceUdpMux = true;
-                rtc_config.iceTransportPolicy = rtc::TransportPolicy::All; // rtc::TransportPolicy::Relay
+                rtc_config.enableIceTcp = true;
+
+                if (NutBlast_DEBUG_ForceRelay)
+                    rtc_config.iceTransportPolicy = rtc::TransportPolicy::Relay;
+                else
+                    rtc_config.iceTransportPolicy = rtc::TransportPolicy::All;
 #endif
 
                 our_pid = obj.at("pid"), our_lid = obj.at("lid"), our_birth = obj.at("birth");
@@ -589,8 +595,13 @@ namespace NutBlast {
                 NutBlast::info("ICE servers from NutBlaster:");
 
                 for (const auto& obj : obj.at("ice_servers")) {
-                    const std::string& hostname = obj.at("urls");
-                    rtc::IceServer ice_server(hostname);
+                    const std::string& url = obj.at("urls");
+                    const size_t split = url.find(':');
+
+                    const std::string hostname = url.substr(0, split);
+                    const std::string port = url.substr(split + 1);
+
+                    rtc::IceServer ice_server(hostname, port);
 
                     if (obj.contains("username")) {
                         ice_server.username = obj.at("username");
@@ -611,8 +622,7 @@ namespace NutBlast {
                     else if (kind == "TurnTls")
                         ice_server.relayType = rtc::IceServer::RelayType::TurnTls;
 
-                    NutBlast::info("  {} {}", kind == "Stun" ? "STUN" : "TURN", hostname);
-
+                    NutBlast::info("  {} {}:{}", kind == "Stun" ? "STUN" : "TURN", hostname, port);
                     rtc_config.iceServers.push_back(ice_server);
                 }
 
