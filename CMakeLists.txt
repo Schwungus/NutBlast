@@ -64,7 +64,7 @@ if(EMSCRIPTEN)
 
     set(MONKE ${CMAKE_CURRENT_SOURCE_DIR}/src/monke.js)
     set_target_properties(NutBlast PROPERTIES INTERFACE_LINK_DEPENDS ${MONKE})
-    target_link_options(NutBlast PUBLIC "SHELL:--bind" "SHELL:--post-js ${MONKE}")
+    target_link_options(NutBlast PUBLIC "-lembind" "--pre-js ${MONKE}")
 else()
     FetchContent_Declare(MbedTLS
         URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
