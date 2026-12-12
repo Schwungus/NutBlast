@@ -69,15 +69,16 @@ else()
     FetchContent_Declare(MbedTLS
         URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
         URL_HASH SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b)
-
     FetchContent_MakeAvailable(MbedTLS)
+
     add_library(MbedTLS::MbedTLS ALIAS mbedtls)
 
     FetchContent_Declare(datachannel
         GIT_REPOSITORY https://github.com/paullouisageneau/libdatachannel.git
-        GIT_TAG v0.24.9)
-
+        GIT_TAG v0.25.0)
     FetchContent_MakeAvailable(datachannel)
+
+    target_compile_definitions(datachannel-static PRIVATE NOMINMAX)
     list(APPEND NB_LIBS datachannel-static)
 endif()
 
