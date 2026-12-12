@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.28 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.28.0 FATAL_ERROR)
 
 project(NutBlast
     VERSION 0.1.0
@@ -63,8 +63,8 @@ if(EMSCRIPTEN)
         GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
         GIT_TAG b15a2b43f89d7850a3c0172885ec456f69ecb539
     )
-
     FetchContent_MakeAvailable(datachannel-wasm)
+
     list(APPEND NB_LIBS datachannel-wasm)
 
     set(MONKE ${CMAKE_CURRENT_SOURCE_DIR}/src/monke.js)
@@ -78,12 +78,11 @@ else()
 
     add_library(MbedTLS::MbedTLS ALIAS mbedtls)
 
-    FetchContent_Declare(datachannel
+    FetchContent_Declare(libdatachannel
         GIT_REPOSITORY https://github.com/paullouisageneau/libdatachannel.git
         GIT_TAG v0.25.0)
-    FetchContent_MakeAvailable(datachannel)
+    FetchContent_MakeAvailable(libdatachannel)
 
-    target_compile_definitions(datachannel-static PRIVATE NOMINMAX)
     list(APPEND NB_LIBS datachannel-static)
 endif()
 
