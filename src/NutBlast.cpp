@@ -580,8 +580,7 @@ namespace NutBlast {
             [](const auto& obj) {
                 rtc_config = rtc::Configuration();
 #ifndef __EMSCRIPTEN__
-                rtc_config.enableIceUdpMux = true;
-                rtc_config.enableIceTcp = true;
+                rtc_config.enableIceUdpMux = false;
 
                 if (NutBlast_DEBUG_ForceRelay)
                     rtc_config.iceTransportPolicy = rtc::TransportPolicy::Relay;
@@ -810,6 +809,9 @@ extern "C" void NutBlast_Init(NutBlast_InitOptions opts) {
 
     init = true;
 
+#if 0
+    rtc::InitLogger(rtc::LogLevel::Verbose);
+#endif
     rtc::Preload();
 
     info(".-------------------------------------------------------------.");
