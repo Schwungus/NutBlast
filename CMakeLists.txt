@@ -59,8 +59,10 @@ set(MBEDTLS_USER_CONFIG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/mbedtls.h CACHE INT
 
 if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
-        GIT_REPOSITORY https://github.com/paullouisageneau/datachannel-wasm.git
-        GIT_TAG f9200eb942f66ddbfecf088ce7122d095aca1c3e)
+        #SOURCE_DIR /home/nonk/Sources/datachannel-wasm
+        GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
+        GIT_TAG b15a2b43f89d7850a3c0172885ec456f69ecb539
+    )
 
     FetchContent_MakeAvailable(datachannel-wasm)
     list(APPEND NB_LIBS datachannel-wasm)
@@ -92,13 +94,9 @@ install(TARGETS NutBlast ${NB_LIBS}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
 if(NUTBLAST_BUILD_TEST)
-    # a personal raylib fork that skips `-sEXPORTED_RUNTIME_METHODS=...` entirely for emscripten
-    # builds; multiple `-sEXPORTED_RUNTIME_METHODS=...` declarations don't get squashed together for
-    # some bizzare reason.
-
     FetchContent_Declare(raylib
-        GIT_REPOSITORY https://github.com/nonk123/raylib.git
-        GIT_TAG 58ae9b2961cb7f14b57b70d1e40b802cb7fba0bf)
+        GIT_REPOSITORY https://github.com/raysan5/raylib.git
+        GIT_TAG 6.2)
 
     FetchContent_Declare(S_tructures
         GIT_REPOSITORY https://github.com/Schwungus/S_tructures.git
@@ -116,13 +114,8 @@ if(NUTBLAST_BUILD_TEST)
 
     if(EMSCRIPTEN)
         target_link_options(NutBlast-test PRIVATE
-            -sEXPORTED_RUNTIME_METHODS=HEAPF32,HEAPU32,HEAPU8
-            -sNO_DISABLE_EXCEPTION_CATCHING
-            -sASYNCIFY)
-
-        target_link_options(NutBlast-lobbyist PRIVATE
-            -sEXPORTED_RUNTIME_METHODS=HEAPU32,HEAPU8
-            -sEXPORTED_FUNCTIONS=_main,_malloc,_free)
+            -sASYNCIFY # raylib `WindowShouldClose` requires this, otherwise crashes
+        )
     endif()
 endif()
 
