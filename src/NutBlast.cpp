@@ -23,6 +23,7 @@
 //
 // For more information, please refer to <https://unlicense.org>
 
+#include <array>
 #include <chrono>
 #include <cstring>
 #include <deque>
@@ -292,7 +293,7 @@ namespace NutBlast {
     int max_players = 0;
 
     NutBlast_ChannelID max_channels = 1;
-    Locked<std::deque<Message>> recv_queues[MAX_CHANNELS];
+    std::array<Locked<std::deque<Message>>, MAX_CHANNELS> recv_queues;
 
     enum class Mode {
         Host,
@@ -1008,13 +1009,15 @@ extern "C" bool NutBlast_IsConnectedToPlayer(NutBlast_PlayerID pid) {
 }
 
 extern "C" void NutBlast_Flush() {
-    static NutBlast::Ticker fire_ping(NutBlast::interval::ping);
+    using namespace NutBlast;
 
-    if (!NutBlast_IsOnline() || NutBlast::mode == NutBlast::Mode::List)
+    static NutBlast::Ticker fire_ping(interval::ping);
+
+    if (!NutBlast_IsOnline() || mode == Mode::List)
         return;
 
     if (fire_ping) {
-        for (auto& [id, player] : NutBlast::players) {
+        for (auto& [id, player] : players) {
             const auto dc = player->ping_dc;
 
             if (dc && dc->isOpen()) {
@@ -1023,10 +1026,8 @@ extern "C" void NutBlast_Flush() {
             }
         }
 
-        NutBlast::server_pinger.ping();
-        NutBlast::send({
-            {"type", "Ping"},
-        });
+        server_pinger.ping();
+        send({{"type", "Ping"}});
     }
 }
 
@@ -1151,15 +1152,17 @@ extern "C" void NutBlast_SetMaster(NutBlast_PlayerID guy) {
 }
 
 extern "C" void NutBlast_Send(NutBlast_SendOptions opts) {
+    using namespace NutBlast;
+
     if (!opts.data) {
-        NutBlast::error("Cannot send a null message");
+        error("Cannot send a null message");
         return;
     }
 
     if (opts.to == NutBlast_GetPlayerID() || !NutBlast_IsConnectedToPlayer(opts.to))
         return;
 
-    const auto& player = NutBlast::players.at(opts.to);
+    const auto& player = players.at(opts.to);
     const auto& dc = opts.reliable ? player->reliable_dc : player->unreliable_dc;
 
     if (dc == nullptr)
@@ -1182,23 +1185,24 @@ extern "C" void NutBlast_Send(NutBlast_SendOptions opts) {
 }
 
 extern "C" bool NutBlast_NextMessage(NutBlast_ChannelID chan, NutBlast_Message* out) {
+    using namespace NutBlast;
+
     if (!out) {
-        NutBlast::error("NutBlast_NextMessage called with null pointer");
+        error("NutBlast_NextMessage called with null pointer");
         return false;
     }
 
-    if (chan >= NutBlast::max_channels) {
-        NutBlast::error(
-            "NutBlast_NextMessage called with channel {} out of {} max channels", chan, NutBlast::max_channels);
+    if (chan >= max_channels) {
+        error("NutBlast_NextMessage called with channel {} out of {} max channels", chan, NutBlast::max_channels);
         return false;
     }
 
-    auto queue = NutBlast::recv_queues[chan].lock();
+    auto queue = recv_queues[chan].lock();
 
     if (queue->empty())
         return false;
 
-    static NutBlast::Message msg; // keeps the buffers valid between calls
+    static Message msg; // keeps the buffers valid between calls
     msg = std::move(queue->front());
     queue->pop_front();
 
@@ -1218,10 +1222,12 @@ extern "C" bool NutBlast_IsOnline() {
 }
 
 extern "C" bool NutBlast_IsReady() {
-    if (!NutBlast_IsOnline() || !*NutBlast::permission_to_cook.lock())
+    using namespace NutBlast;
+
+    if (!NutBlast_IsOnline() || !*permission_to_cook.lock())
         return false;
 
-    for (const auto& [id, player] : NutBlast::players)
+    for (const auto& [id, player] : players)
         if (!player->is_ready())
             return false;
 
@@ -1347,11 +1353,27 @@ extern "C" void NutBlast_PurgeMetadata() {
 }
 
 NutBlast::Player::~Player() {
-    if (NutBlast::incoming_offers.contains(pid))
-        NutBlast::incoming_offers.erase(pid);
+    using namespace NutBlast;
 
-    if (NutBlast::incoming_candidates.contains(pid))
-        NutBlast::incoming_candidates.erase(pid);
+    if (ping_dc)
+        ping_dc->close();
+
+    if (reliable_dc)
+        reliable_dc->close();
+
+    if (unreliable_dc)
+        unreliable_dc->close();
+
+    if (pc)
+        pc->close();
+
+    reset();
+
+    if (incoming_offers.contains(pid))
+        incoming_offers.erase(pid);
+
+    if (incoming_candidates.contains(pid))
+        incoming_candidates.erase(pid);
 }
 
 void NutBlast::Player::drain_incoming_offers_and_candidates() {

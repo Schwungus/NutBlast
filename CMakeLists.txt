@@ -34,7 +34,8 @@ endif()
 FetchContent_Declare(json
     GIT_REPOSITORY https://github.com/nlohmann/json.git
     GIT_TAG v3.12.0
-    OVERRIDE_FIND_PACKAGE)
+    OVERRIDE_FIND_PACKAGE
+    EXCLUDE_FROM_ALL)
 
 FetchContent_MakeAvailable(json)
 list(APPEND NB_LIBS nlohmann_json)
@@ -43,6 +44,7 @@ set(USE_SYSTEM_JSON ON CACHE INTERNAL "")
 set(USE_SYSTEM_SRTP OFF CACHE INTERNAL "")
 set(USE_SYSTEM_JUICE OFF CACHE INTERNAL "")
 set(USE_SYSTEM_PLOG OFF CACHE INTERNAL "")
+set(USE_SYSTEM_USRSCTP OFF CACHE INTERNAL "")
 set(NO_MEDIA ON CACHE INTERNAL "")
 set(NO_EXAMPLES ON CACHE INTERNAL "")
 set(NO_TESTS ON CACHE INTERNAL "")
@@ -62,6 +64,7 @@ if(EMSCRIPTEN)
         #SOURCE_DIR /home/nonk/Sources/datachannel-wasm
         GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
         GIT_TAG b15a2b43f89d7850a3c0172885ec456f69ecb539
+        EXCLUDE_FROM_ALL
     )
     FetchContent_MakeAvailable(datachannel-wasm)
 
@@ -73,14 +76,16 @@ if(EMSCRIPTEN)
 else()
     FetchContent_Declare(MbedTLS
         URL https://github.com/Mbed-TLS/mbedtls/releases/download/mbedtls-3.6.8/mbedtls-3.6.8.tar.bz2
-        URL_HASH SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b)
+        URL_HASH SHA256=bc54b818e87f49c0b3281dd85d24adaede0e63b4e822e3fbd49c005a38b9595b
+        EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(MbedTLS)
 
     add_library(MbedTLS::MbedTLS ALIAS mbedtls)
 
     FetchContent_Declare(libdatachannel
         GIT_REPOSITORY https://github.com/paullouisageneau/libdatachannel.git
-        GIT_TAG v0.25.0)
+        GIT_TAG v0.24.9
+        EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(libdatachannel)
 
     list(APPEND NB_LIBS datachannel-static)
@@ -95,11 +100,13 @@ install(TARGETS NutBlast ${NB_LIBS}
 if(NUTBLAST_BUILD_TEST)
     FetchContent_Declare(raylib
         GIT_REPOSITORY https://github.com/raysan5/raylib.git
-        GIT_TAG 6.2)
+        GIT_TAG 6.2
+        EXCLUDE_FROM_ALL)
 
     FetchContent_Declare(S_tructures
         GIT_REPOSITORY https://github.com/Schwungus/S_tructures.git
-        GIT_TAG 7ca455a0e34544fde99dcac33ea69060c4ef32c8)
+        GIT_TAG 7ca455a0e34544fde99dcac33ea69060c4ef32c8
+        EXCLUDE_FROM_ALL)
 
     FetchContent_MakeAvailable(raylib S_tructures)
 
