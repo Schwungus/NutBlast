@@ -139,14 +139,13 @@ static void draw_gui(void) {
 }
 
 static void move_our_rect(void) {
-    Player* p = (Player*)TinyMapGet(&players, NutBlast_GetPlayerID());
+    Player* p = TinyMapGet(&players, NutBlast_GetPlayerID());
 
-    if (!p)
-        return;
-
-    const int vel = 300 / TICKRATE;
-    p->x += (IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT)) * vel;
-    p->y += (IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP)) * vel;
+    if (p) {
+        const int vel = 300 / TICKRATE;
+        p->x += (IsKeyDown(KEY_RIGHT) - IsKeyDown(KEY_LEFT)) * vel;
+        p->y += (IsKeyDown(KEY_DOWN) - IsKeyDown(KEY_UP)) * vel;
+    }
 }
 
 static void send_our_position(void) {
@@ -204,7 +203,7 @@ static void recv_stuff(void) {
     NutBlast_Message msg = {0};
 
     while (NutBlast_NextMessage(CHAN_POS, &msg)) {
-        Player* p = (Player*)TinyMapGet(&players, msg.from);
+        Player* p = TinyMapGet(&players, msg.from);
 
         if (p)
             sscanf(msg.data, "%d:%d", &p->x, &p->y);

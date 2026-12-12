@@ -99,7 +99,7 @@ if(NUTBLAST_BUILD_TEST)
 
     FetchContent_Declare(S_tructures
         GIT_REPOSITORY https://github.com/Schwungus/S_tructures.git
-        GIT_TAG 76e7bc5b6c0604149d3a4cad01af3a8f1c8bb777)
+        GIT_TAG 7ca455a0e34544fde99dcac33ea69060c4ef32c8)
 
     FetchContent_MakeAvailable(raylib S_tructures)
 
