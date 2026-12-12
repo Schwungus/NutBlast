@@ -25,8 +25,11 @@ endif()
 add_library(NutBlast ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast.cpp ${CMAKE_CURRENT_SOURCE_DIR}/include/NutBlast.h)
 target_include_directories(NutBlast PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_compile_features(NutBlast PRIVATE c_std_11 cxx_std_23)
-target_compile_definitions(NutBlast PUBLIC NUTBLAST_DEV_LOCALHOST=$<BOOL:${NUTBLAST_DEV_LOCALHOST}>)
 set_property(TARGET NutBlast PROPERTY COMPILE_WARNING_AS_ERROR ON)
+
+if(NUTBLAST_DEV_LOCALHOST)
+    target_compile_definitions(NutBlast PUBLIC NUTBLAST_DEV_LOCALHOST)
+endif()
 
 FetchContent_Declare(json
     GIT_REPOSITORY https://github.com/nlohmann/json.git

@@ -36,7 +36,11 @@ extern "C" {
 #include <stddef.h>
 #include <stdint.h>
 
-#define NUTBLAST_DEFAULT_SERVER (NUTBLAST_DEV_LOCALHOST ? "ws://localhost:36900/" : "wss://nutblast.schwung.us/v1")
+#ifdef NUTBLAST_DEV_LOCALHOST
+#define NUTBLAST_DEFAULT_SERVER "ws://localhost:36900/"
+#else
+#define NUTBLAST_DEFAULT_SERVER "wss://nutblast.schwung.us/v1"
+#endif
 
 // make sure to sync these limits with the rust backend:
 
