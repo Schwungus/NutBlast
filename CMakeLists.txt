@@ -63,9 +63,8 @@ if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
         #SOURCE_DIR /home/nonk/Sources/datachannel-wasm
         GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
-        GIT_TAG b15a2b43f89d7850a3c0172885ec456f69ecb539
-        EXCLUDE_FROM_ALL
-    )
+        GIT_TAG 4dd6c784c75b0fe531fc1a9a033457d36630ce5f
+        EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(datachannel-wasm)
 
     list(APPEND NB_LIBS datachannel-wasm)
@@ -120,7 +119,7 @@ if(NUTBLAST_BUILD_TEST)
 
     if(EMSCRIPTEN)
         target_link_options(NutBlast-test PRIVATE
-            -sASYNCIFY # raylib `WindowShouldClose` requires this, otherwise crashes
+            -sASYNCIFY # raylib `WindowShouldClose` requires this, otherwise crashes at runtime
         )
     endif()
 endif()
