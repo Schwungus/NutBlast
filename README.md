@@ -35,7 +35,9 @@ This advice isn't guaranteed to fix your connectivity, but it's a good starting 
 
 NutBlast has reached sufficient maturity to solidify its core APIs. No content will be cut, moved, renamed, or added since the `v1` release unless it retains 100% backwards compatibility with preexisting code that is using this client library.
 
-But just to make myself clear: adding brand-new features without relying on existing APIs being changed, or modifying backend code without breaking clients, is normal and to be expected. The latter especially, in the case of adjusting bandwidth limits or proofing against server abuse.
+Modifying backend code without breaking clients is normal and to be expected, especially in the case of adjusting bandwidth limits or proofing against server abuse.
+
+So check out the [main header at the `v1-reference` tag](https://github.com/Schwungus/NutBlast/blob/v1-reference/include/NutBlast.h) to see exactly what features are available at that point. Changes from then on will only _extend_ functionality without breaking existing consumers.
 
 ## Introductory lecture
 
