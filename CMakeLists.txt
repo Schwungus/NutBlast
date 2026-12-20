@@ -1,16 +1,16 @@
-cmake_minimum_required(VERSION 3.28.0 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.28.0...4.2.0 FATAL_ERROR)
 
 project(NutBlast
     VERSION 0.1.0
     LANGUAGES C CXX)
 
 option(NUTBLAST_BUILD_TEST "Build a NutBlast test binary?" ${PROJECT_IS_TOP_LEVEL})
-option(NUTBLAST_DEV_LOCALHOST "Connect to ws://localhost:36900 by default?" OFF)
+option(NUTBLAST_DEV_LOCALHOST "Connect to ws://localhost:36900 by default? Useful for debugging the server" OFF)
 
 set(NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE ${BUILD_SHARED_LIBS})
 set(BUILD_SHARED_LIBS OFF)
 
-if(PROJECT_IS_TOP_LEVEL AND EMSCRIPTEN AND NUTBLAST_BUILD_TEST)
+if(PROJECT_IS_TOP_LEVEL AND EMSCRIPTEN)
     set(CMAKE_EXECUTABLE_SUFFIX ".html")
     set(PLATFORM Web CACHE INTERNAL "")
 endif()
@@ -18,14 +18,15 @@ endif()
 include(FetchContent)
 
 if(PROJECT_IS_TOP_LEVEL)
-    set(CMAKE_CXX_SCAN_FOR_MODULES OFF)
     set(FETCHCONTENT_QUIET OFF)
 endif()
 
 add_library(NutBlast ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast.cpp ${CMAKE_CURRENT_SOURCE_DIR}/include/NutBlast.h)
 target_include_directories(NutBlast PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_compile_features(NutBlast PRIVATE c_std_11 cxx_std_23)
-set_property(TARGET NutBlast PROPERTY COMPILE_WARNING_AS_ERROR ON)
+set_target_properties(NutBlast PROPERTIES
+    COMPILE_WARNING_AS_ERROR ON
+    CXX_SCAN_FOR_MODULES OFF
+    CXX_STANDARD 20)
 
 if(NUTBLAST_DEV_LOCALHOST)
     target_compile_definitions(NutBlast PUBLIC NUTBLAST_DEV_LOCALHOST)
@@ -63,7 +64,7 @@ if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
         #SOURCE_DIR /home/nonk/Sources/datachannel-wasm
         GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
-        GIT_TAG 4dd6c784c75b0fe531fc1a9a033457d36630ce5f
+        GIT_TAG daef457a1b51b22303f4a6dc6a0f99ddc354e180
         EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(datachannel-wasm)
 
@@ -118,9 +119,8 @@ if(NUTBLAST_BUILD_TEST)
     set_property(TARGET NutBlast-lobbyist PROPERTY COMPILE_WARNING_AS_ERROR ON)
 
     if(EMSCRIPTEN)
-        target_link_options(NutBlast-test PRIVATE
-            -sASYNCIFY # raylib `WindowShouldClose` requires this, otherwise crashes at runtime
-        )
+        # raylib's `WindowShouldClose` crashes at runtime without asyncify
+        target_link_options(NutBlast-test PRIVATE "-sASYNCIFY")
     endif()
 endif()
 
