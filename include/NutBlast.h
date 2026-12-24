@@ -42,14 +42,13 @@ extern "C" {
 #define NUTBLAST_DEFAULT_SERVER "wss://nutblast.schwung.us/v1"
 #endif
 
-// make sure to sync these limits with the rust backend:
+#define NUTBLAST_MAX_PLAYERS 16
 
-#define NUTBLAST_MAX_PLAYERS (16)
-#define NUTBLAST_MAX_FIELDS (16)
-#define NUTBLAST_FIELD_NAME_MAX (255)
-#define NUTBLAST_FIELD_VALUE_MAX (1023)
+#define NUTBLAST_MAX_FIELDS 16
 
-// simile with these field and error macros:
+#define NUTBLAST_FIELD_NAME_MAX 255
+
+#define NUTBLAST_FIELD_VALUE_MAX 1023
 
 /// A universally agreed upon "lobby name" field.
 #define NUTBLAST_FIELD_LOBBY_NAME "NutBlast.lobby.name"

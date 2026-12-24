@@ -17,6 +17,7 @@ use crate::{
 };
 
 mod blaster;
+mod c;
 mod protocol;
 mod session;
 mod tokens;

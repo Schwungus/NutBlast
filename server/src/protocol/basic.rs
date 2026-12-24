@@ -2,9 +2,7 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize, de};
 
-const FIELD_NAME_MAX: usize = 255;
-const FIELD_VALUE_MAX: usize = 1023;
-const MAX_PLAYERS: usize = 16;
+use crate::c::{FIELD_NAME_MAX, FIELD_VALUE_MAX, MAX_FIELDS, MAX_PLAYERS};
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct BasicId(pub u64);
@@ -115,10 +113,8 @@ pub struct Metadata(
 );
 
 impl Metadata {
-    const MAX_FIELDS: usize = 16;
-
     pub fn can_add(&self, key: &str) -> bool {
-        self.0.contains_key(key) || self.0.len() < Self::MAX_FIELDS
+        self.0.contains_key(key) || self.0.len() < MAX_FIELDS
     }
 
     pub fn truncated(&self) -> Metadata {
@@ -140,10 +136,9 @@ where
 {
     let meta = HashMap::<FieldKey, FieldValue>::deserialize(deserializer)?;
 
-    if meta.len() > Metadata::MAX_FIELDS {
+    if meta.len() > MAX_FIELDS {
         return Err(de::Error::custom(format!(
-            "too many metadata fields (max {} allowed)",
-            Metadata::MAX_FIELDS
+            "too many metadata fields (max {MAX_FIELDS} allowed)",
         )));
     }
 
