@@ -44,9 +44,9 @@
 #include <emscripten/val.h>
 #endif
 
-#ifdef _WIN32
+#if defined(_WIN32)
 #include <windows.h>
-#else
+#elif !defined(__EMSCRIPTEN__)
 #include <errno.h>
 #endif
 
@@ -1286,14 +1286,17 @@ extern "C" int NutBlast_PlayerPing(NutBlast_PlayerID pid) {
 }
 
 extern "C" void NutBlast_SleepMS(int _ms) {
-#ifdef _WIN32
+#if defined(_WIN32)
     Sleep(_ms);
+#elif defined(__EMSCRIPTEN__)
+    (void)_ms;
 #else
-    time_t ms = _ms;
+    const time_t ms = _ms;
 
     // Stolen from: <https://stackoverflow.com/a/1157217>
     struct timespec ts = {0};
-    ts.tv_sec = ms / 1000, ts.tv_nsec = (ms % 1000) * (time_t)NutBlast::ns::milli;
+    ts.tv_sec = ms / 1000;
+    ts.tv_nsec = (ms % 1000) * NutBlast::ns::milli;
     int res = 0;
 
     do {
