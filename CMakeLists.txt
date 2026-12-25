@@ -4,7 +4,7 @@ project(NutBlast
     VERSION 0.1.0
     LANGUAGES C CXX)
 
-option(NUTBLAST_BUILD_TEST "Build a NutBlast test binary?" ${PROJECT_IS_TOP_LEVEL})
+option(NUTBLAST_BUILD_EXAMPLES "Build example binaries?" ${PROJECT_IS_TOP_LEVEL})
 option(NUTBLAST_BUILD_GODOT_MODULE "Build a Godot extension DLL?" ${PROJECT_IS_TOP_LEVEL})
 option(NUTBLAST_DEV_LOCALHOST "Connect to ws://localhost:36900 by default? Useful for debugging the server" OFF)
 
@@ -22,8 +22,13 @@ if(PROJECT_IS_TOP_LEVEL)
     set(FETCHCONTENT_QUIET OFF)
 endif()
 
-add_library(NutBlast ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast.cpp ${CMAKE_CURRENT_SOURCE_DIR}/include/NutBlast.h)
-target_include_directories(NutBlast PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+add_library(NutBlast
+    ${CMAKE_CURRENT_SOURCE_DIR}/src/library/NutBlast.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/NutBlast.h)
+
+target_include_directories(NutBlast
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
+
 set_target_properties(NutBlast PROPERTIES
     COMPILE_WARNING_AS_ERROR ON
     CXX_SCAN_FOR_MODULES OFF
@@ -58,7 +63,7 @@ set(DISABLE_CONSENT_FRESHNESS ON CACHE INTERNAL "")
 set(DISABLE_PACKAGE_CONFIG_AND_INSTALL OFF CACHE INTERNAL "")
 
 set(MBEDTLS_TARGET_PREFIX "" CACHE INTERNAL "")
-set(MBEDTLS_USER_CONFIG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/mbedtls.h CACHE INTERNAL "")
+set(MBEDTLS_USER_CONFIG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/library/mbedtls.h CACHE INTERNAL "")
 
 if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
@@ -70,7 +75,7 @@ if(EMSCRIPTEN)
 
     list(APPEND NB_LIBS datachannel-wasm)
 
-    set(MONKE ${CMAKE_CURRENT_SOURCE_DIR}/src/monke.js)
+    set(MONKE ${CMAKE_CURRENT_SOURCE_DIR}/src/library/monke.js)
     set_target_properties(NutBlast PROPERTIES INTERFACE_LINK_DEPENDS ${MONKE})
     target_link_options(NutBlast PUBLIC "-lembind" "--pre-js ${MONKE}")
 else()
@@ -97,7 +102,7 @@ install(TARGETS NutBlast ${NB_LIBS}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-if(NUTBLAST_BUILD_TEST)
+if(NUTBLAST_BUILD_EXAMPLES)
     FetchContent_Declare(raylib
         GIT_REPOSITORY https://github.com/raysan5/raylib.git
         GIT_TAG 6.2
@@ -110,11 +115,11 @@ if(NUTBLAST_BUILD_TEST)
 
     FetchContent_MakeAvailable(raylib S_tructures)
 
-    add_executable(NutBlast-test ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast-test.c)
+    add_executable(NutBlast-test ${CMAKE_CURRENT_SOURCE_DIR}/examples/NutBlast-test.c)
     target_link_libraries(NutBlast-test PRIVATE NutBlast raylib S_tructures)
     set_property(TARGET NutBlast-test PROPERTY COMPILE_WARNING_AS_ERROR ON)
 
-    add_executable(NutBlast-lobbyist ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast-lobbyist.c)
+    add_executable(NutBlast-lobbyist ${CMAKE_CURRENT_SOURCE_DIR}/examples/NutBlast-lobbyist.c)
     target_link_libraries(NutBlast-lobbyist PRIVATE NutBlast)
     set_property(TARGET NutBlast-lobbyist PROPERTY COMPILE_WARNING_AS_ERROR ON)
 
@@ -127,6 +132,18 @@ endif()
 if(NUTBLAST_BUILD_GODOT_MODULE)
     set(GODOTCPP_API_VERSION "4.5" CACHE INTERNAL "")
 
+    if(WIN32)
+        if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+            set(NB_GODOT_SUFFIX win32)
+        elseif(CMAKE_SIZEOF_VOID_P EQUAL 8)
+            set(NB_GODOT_SUFFIX win)
+        endif()
+    elseif(EMSCRIPTEN)
+        set(NB_GODOT_SUFFIX web)
+    else()
+        set(NB_GODOT_SUFFIX linux)
+    endif()
+
     FetchContent_Declare(godot-cpp
         GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
         GIT_TAG 10.0.1-stable
@@ -134,9 +151,12 @@ if(NUTBLAST_BUILD_GODOT_MODULE)
 
     FetchContent_MakeAvailable(godot-cpp)
 
-    add_library(NutBlast-godot SHARED ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast-godot.cpp)
+    add_library(NutBlast-godot SHARED ${CMAKE_CURRENT_SOURCE_DIR}/src/godot/NutBlast-godot.cpp)
+    target_include_directories(NutBlast-godot PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/godot)
     target_link_libraries(NutBlast-godot PRIVATE NutBlast godot::cpp)
-    set_property(TARGET NutBlast-godot PROPERTY COMPILE_WARNING_AS_ERROR ON)
+    set_target_properties(NutBlast-godot PROPERTIES
+        COMPILE_WARNING_AS_ERROR ON
+        OUTPUT_NAME NutBlast-godot.${NB_GODOT_SUFFIX}.$<IF:$<CONFIG:Debug>,debug,release>)
 endif()
 
 set(BUILD_SHARED_LIBS ${NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE})

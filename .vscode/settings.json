@@ -6,6 +6,8 @@
     "clangd.enableCodeCompletion": true,
     "cmake.generator": "Ninja",
     "cmake.exportCompileCommandsFile": true,
+    "cmake.buildDirectory": "${workspaceFolder}/build/${buildKit}/${buildType}",
+    "cmake.copyCompileCommands": "${workspaceFolder}/compile_commands.json",
     "files.exclude": {
         "__cmake*": true,
         ".cache": true

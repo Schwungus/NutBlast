@@ -3,7 +3,7 @@ name: Verify the C library builds across several OSes and compilers
 on:
   workflow_dispatch:
   push:
-    branches: [v1]
+    branches: [v1, tmp]
     paths:
       - .github/workflows/verify-this-builds.yml
       - CMakeLists.txt
@@ -18,16 +18,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        build-type: [Debug, Release]
         include:
           - os: ubuntu-latest
             name: Linux
             compiler: GCC
+
           - os: windows-latest
             name: Win32
             compiler: MSVC
+
           - os: windows-latest
             name: Win64
             compiler: MSVC
+
           - os: ubuntu-latest
             name: HTML5
             compiler: Emscripten
@@ -86,9 +90,10 @@ jobs:
       - name: Configure
         shell: bash
         env:
+          BUILD_TYPE: ${{ matrix.build-type }}
           MATRIX_NAME: ${{ matrix.name }}
         run: |
-          FLAGS=(-G Ninja -S . -B build -D CMAKE_BUILD_TYPE=Release)
+          FLAGS=(-G Ninja -S . -B build -D CMAKE_BUILD_TYPE=${BUILD_TYPE})
 
           if [[ "$MATRIX_NAME" == HTML5 ]]; then
             source "$GITHUB_WORKSPACE/emsdk-cache/emsdk-main/emsdk_env.sh"
@@ -99,4 +104,40 @@ jobs:
 
       - name: Build
         shell: bash
-        run: cmake --build build --target NutBlast-test
+        run: cmake --build build --target NutBlast-test NutBlast-godot
+
+      - name: Move the Godot DLL into place
+        shell: bash
+        run: cp build/*NutBlast-godot*.* .
+
+      - name: Upload GDExtension DLL
+        uses: actions/upload-artifact@v7
+        with:
+          name: godot-${{ matrix.name }}-${{ matrix.build-type }}
+          path: "*NutBlast-godot*.*"
+
+  upload-gdextension:
+    name: Upload GDExtension bundle
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Create target directory
+        run: |
+          mkdir -p addons/NutBlast-godot/bin
+          cp -t addons/NutBlast-godot godot/*.gdextension godot/README.md UNLICENSE
+
+      - name: Fetch DLLs
+        uses: actions/download-artifact@v8
+        with:
+          name: godot-*
+          path: addons/NutBlast-godot/bin
+          merge-multiple: true
+
+      - name: Upload GDExtension distribution
+        uses: actions/upload-artifact@v7
+        with:
+          name: godot
+          path: addons

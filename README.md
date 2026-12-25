@@ -3,7 +3,7 @@
 # NutBlast
 
 [header]: include/NutBlast.h
-[example]: src/NutBlast-test.c
+[example]: examples/NutBlast-test.c
 
 <img align="right" alt="An explosive peanut sign." width="30%" src=".github/assets/nutblast256.png">
 

@@ -1,0 +1,17 @@
+[configuration]
+entry_symbol = "NutBlast_godot_init"
+compatibility_minimum = "4.1"
+reloadable = true
+
+[libraries]
+windows.debug.x86_32   = "./bin/NutBlast-godot.win32.debug.dll"
+windows.release.x86_32 = "./bin/NutBlast-godot.win32.release.dll"
+
+windows.debug.x86_64   = "./bin/NutBlast-godot.win.debug.dll"
+windows.release.x86_64 = "./bin/NutBlast-godot.win.release.dll"
+
+linux.debug.x86_64     = "./bin/libNutBlast-godot.linux.debug.so"
+linux.release.x86_64   = "./bin/libNutBlast-godot.linux.release.so"
+
+web.debug.wasm32       = "./bin/libNutBlast-godot.web.debug.so"
+web.release.wasm32     = "./bin/libNutBlast-godot.web.release.so"
