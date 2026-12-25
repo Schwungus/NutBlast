@@ -136,18 +136,18 @@ jobs:
 
       - name: Create target directory
         run: |
-          mkdir -p addons/NutBlast-godot/bin
-          cp -t addons/NutBlast-godot godot/*.gdextension godot/README.md UNLICENSE
+          mkdir -p xxx/addons/NutBlast-godot/bin
+          cp -t xxx/addons/NutBlast-godot godot/*.gdextension godot/README.md UNLICENSE
 
       - name: Fetch DLLs
         uses: actions/download-artifact@v8
         with:
           pattern: godot-*
-          path: addons/NutBlast-godot/bin
+          path: xxx/addons/NutBlast-godot/bin
           merge-multiple: true
 
       - name: Upload GDExtension distribution
         uses: actions/upload-artifact@v7
         with:
           name: godot
-          path: addons
+          path: xxx/addons
