@@ -37,4 +37,9 @@ class NutBlast : public godot::Object {
 
   protected:
     static void _bind_methods();
+
+  public:
+    NutBlast();
+
+    void init(const godot::String&, int);
 };

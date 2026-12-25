@@ -16,6 +16,10 @@ if(PROJECT_IS_TOP_LEVEL AND EMSCRIPTEN)
     set(PLATFORM Web CACHE INTERNAL "")
 endif()
 
+if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 include(FetchContent)
 
 if(PROJECT_IS_TOP_LEVEL)
@@ -26,7 +30,7 @@ add_library(NutBlast
     ${CMAKE_CURRENT_SOURCE_DIR}/src/library/NutBlast.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/NutBlast.h)
 
-target_compile_features(NutBlast PUBLIC cxx_std_20)
+target_compile_features(NutBlast PUBLIC cxx_std_23)
 
 target_include_directories(NutBlast
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
@@ -130,7 +134,7 @@ if(NUTBLAST_BUILD_EXAMPLES)
     endif()
 endif()
 
-if(NUTBLAST_BUILD_GODOT_MODULE)
+if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
     set(GODOTCPP_API_VERSION "4.5" CACHE INTERNAL "")
 
     if(WIN32)

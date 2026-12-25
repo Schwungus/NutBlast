@@ -9,6 +9,31 @@
 
 #include "NutBlast-godot.hpp"
 
+namespace {
+    void nb_logger(NutBlast_LogLevel level, const char* line) {
+        switch (level) {
+        case NB_LogError:
+            godot::print_error(line);
+            break;
+        default:
+            godot::print_line(line);
+            break;
+        }
+    }
+} // namespace
+
+NutBlast::NutBlast() {
+    NutBlast_SetLogger(nb_logger);
+    NutBlast_SetLogLevel(NB_LogInfo);
+}
+
+void NutBlast::init(const godot::String& game_id, int max_channels) {
+    NutBlast_Init({
+        .game_id = game_id.ascii().get_data(),
+        .max_channels = static_cast<NutBlast_ChannelID>(max_channels),
+    });
+}
+
 void NutBlastPeer::_bind_methods() {
     using namespace godot;
 
@@ -18,7 +43,7 @@ void NutBlastPeer::_bind_methods() {
 void NutBlast::_bind_methods() {
     using namespace godot;
 
-    // ClassDB::bind_method(D_METHOD("print_type", "variant"), &NutBlast::print_type);
+    ClassDB::bind_method(D_METHOD("init", "string", "number"), &NutBlast::init);
 }
 
 namespace {
