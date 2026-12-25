@@ -6,6 +6,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
   protected:
     static void _bind_methods();
 
+#if 0
   public:
     godot::Error create_server(int port, int max_clients);
     godot::Error create_client(const godot::String& url, int port);
@@ -28,6 +29,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     void _set_target_peer(int p_peer) override;
     void _set_transfer_channel(int p_channel) override;
     void _set_transfer_mode(godot::MultiplayerPeer::TransferMode p_mode) override;
+#endif
 };
 
 class NutBlast : public godot::Object {
