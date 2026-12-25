@@ -16,6 +16,11 @@ if(PROJECT_IS_TOP_LEVEL AND EMSCRIPTEN)
     set(PLATFORM Web CACHE INTERNAL "")
 endif()
 
+if(EMSCRIPTEN)
+    add_compile_options(-pthread -matomics -mbulk-memory -fno-exceptions)
+    add_link_options(-fno-exceptions)
+endif()
+
 if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 endif()
@@ -74,7 +79,7 @@ if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
         #SOURCE_DIR /home/nonk/Sources/datachannel-wasm
         GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
-        GIT_TAG daef457a1b51b22303f4a6dc6a0f99ddc354e180
+        GIT_TAG 2bda43ff36c656299629ef53f69f86da59082cbf
         EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(datachannel-wasm)
 
@@ -106,10 +111,6 @@ target_link_libraries(NutBlast PRIVATE ${NB_LIBS})
 install(TARGETS NutBlast ${NB_LIBS}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
-
-if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
-    set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
-endif()
 
 if(NUTBLAST_BUILD_EXAMPLES)
     FetchContent_Declare(raylib
@@ -164,8 +165,12 @@ if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
     target_include_directories(NutBlast-godot PRIVATE ${CMAKE_SOURCE_DIR}/src/godot)
     target_link_libraries(NutBlast-godot PRIVATE NutBlast godot::cpp)
 
+    if(EMSCRIPTEN)
+        target_link_options(NutBlast-godot PRIVATE -sSHARED_MEMORY=1)
+        set_property(TARGET NutBlast-godot PROPERTY SUFFIX .wasm)
+    endif()
+
     set_target_properties(NutBlast-godot PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
         COMPILE_WARNING_AS_ERROR ON
         CXX_SCAN_FOR_MODULES OFF
         OUTPUT_NAME NutBlast-godot.${NB_GODOT_SUFFIX}.$<IF:$<CONFIG:Debug>,debug,release>)

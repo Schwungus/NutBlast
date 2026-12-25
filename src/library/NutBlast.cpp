@@ -358,12 +358,16 @@ namespace NutBlast {
         queue->emplace_back(obj);
 
         if (websocket && websocket->isOpen()) {
+#ifndef __EMSCRIPTEN__
             try {
+#endif
                 for (const auto& obj : copy_and_clear(*queue))
                     websocket->send(obj.dump());
+#ifndef __EMSCRIPTEN__
             } catch (const std::runtime_error&) {
                 *time_to_die.lock() = true;
             }
+#endif
         }
     }
 
@@ -475,12 +479,16 @@ namespace NutBlast {
             if (!std::holds_alternative<rtc::string>(msg))
                 return;
 
+#ifndef __EMSCRIPTEN__
             try {
+#endif
                 auto obj = nlohmann::json::parse(std::get<std::string>(msg));
                 ws_in.lock()->emplace_back(obj);
+#ifndef __EMSCRIPTEN__
             } catch (const nlohmann::json::parse_error& err) {
                 (void)err;
             }
+#endif
         });
 
         websocket->onClosed([]() {
@@ -527,12 +535,16 @@ namespace NutBlast {
         if (!incoming_candidates.contains(id))
             incoming_candidates.insert({id, {}});
 
+#ifndef __EMSCRIPTEN__
         try {
+#endif
             auto& queue = incoming_candidates.at(id);
             queue.emplace_back(obj.at("candidate"), obj.at("mid"));
+#ifndef __EMSCRIPTEN__
         } catch (const std::invalid_argument&) {
             incoming_candidates.erase(id);
         }
+#endif
     }
 
     struct LobbyInfo {
@@ -874,11 +886,15 @@ extern "C" void NutBlast_Disconnect() {
         websocket->onClosed(nullptr);
         websocket->onMessage(nullptr);
 
+#ifndef __EMSCRIPTEN__
         try {
+#endif
             websocket->close();
+#ifndef __EMSCRIPTEN__
         } catch (const std::runtime_error& err) {
             (void)err;
         }
+#endif
     }
 
     ws_in.lock()->clear();
@@ -1035,15 +1051,19 @@ extern "C" void NutBlast_Update() {
     using namespace NutBlast;
 
     for (const auto& obj : copy_and_clear(*ws_in.lock())) {
+#ifndef __EMSCRIPTEN__
         try {
+#endif
             const std::string& type = obj.at("type");
             const auto handler = response_handlers.find(type);
 
             if (handler != response_handlers.end())
                 handler->second(obj);
+#ifndef __EMSCRIPTEN__
         } catch (const nlohmann::json::out_of_range& e) {
             error("Version mismatch between the NutBlast client library and the server: {}", e.what());
         }
+#endif
     }
 
     if (*time_to_die.lock()) {
@@ -1177,11 +1197,15 @@ extern "C" void NutBlast_Send(NutBlast_SendOptions opts) {
     for (std::size_t i = 0; i < opts.size; i++)
         buf[i + 1] = rtc::byte(reinterpret_cast<const std::uint8_t*>(opts.data)[i]);
 
+#ifndef __EMSCRIPTEN__
     try {
+#endif
         dc->send(buf);
+#ifndef __EMSCRIPTEN__
     } catch (const std::runtime_error& err) {
         (void)err;
     }
+#endif
 }
 
 extern "C" bool NutBlast_NextMessage(NutBlast_ChannelID chan, NutBlast_Message* out) {
@@ -1395,13 +1419,8 @@ void NutBlast::Player::drain_incoming_offers_and_candidates() {
 #endif
             );
 
-            try {
-                pc->setRemoteDescription(offer);
-                trace("{} accepted!", type);
-            } catch (const std::exception& ex) {
-                trace("{} skipped: {}", type, ex.what());
-                continue;
-            }
+            pc->setRemoteDescription(offer);
+            trace("{} accepted!", type);
         }
     }
 
@@ -1409,13 +1428,8 @@ void NutBlast::Player::drain_incoming_offers_and_candidates() {
         for (const auto& candidate : copy_and_clear(incoming_candidates.at(pid))) {
             trace("candidate from {}: {}", pid, static_cast<std::string>(candidate));
 
-            try {
-                pc->addRemoteCandidate(candidate);
-                trace("candidate accepted!");
-            } catch (const std::exception& ex) {
-                trace("candidate skipped: {}", ex.what());
-                continue;
-            }
+            pc->addRemoteCandidate(candidate);
+            trace("candidate accepted!");
         }
     }
 }
