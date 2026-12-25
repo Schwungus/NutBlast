@@ -1,7 +1,7 @@
 [configuration]
 entry_symbol = "NutBlast_godot_init"
 compatibility_minimum = "4.1"
-reloadable = true
+reloadable = false
 
 [libraries]
 windows.debug.x86_32   = "./bin/NutBlast-godot.win32.debug.dll"

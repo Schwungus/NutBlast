@@ -40,6 +40,7 @@ class NutBlastSingleton : public godot::Object {
 
   public:
     NutBlastSingleton();
+    ~NutBlastSingleton();
 
     void init(const godot::String&, int);
 };

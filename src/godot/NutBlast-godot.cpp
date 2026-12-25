@@ -27,6 +27,10 @@ NutBlastSingleton::NutBlastSingleton() {
     NutBlast_SetLogLevel(NB_LogInfo);
 }
 
+NutBlastSingleton::~NutBlastSingleton() {
+    NutBlast_Cleanup();
+}
+
 void NutBlastSingleton::init(const godot::String& game_id, int max_channels) {
     NutBlast_Init({
         .game_id = game_id.ascii().get_data(),
