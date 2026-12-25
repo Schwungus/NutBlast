@@ -28,18 +28,22 @@ jobs:
           - name: Linux
             compiler: GCC
             os: ubuntu-latest
+            godot-so-suffix: so
 
           - name: Win32
             compiler: MSVC
             os: windows-latest
+            godot-so-suffix: dll
 
           - name: Win64
             compiler: MSVC
             os: windows-latest
+            godot-so-suffix: dll
 
           - name: HTML5
             compiler: Emscripten
             os: ubuntu-latest
+            godot-so-suffix: so
 
     env:
       CACHE_BUST: 3
@@ -120,7 +124,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: godot-${{ matrix.name }}-${{ matrix.build-type }}
-          path: "*NutBlast-godot*.*"
+          path: "*NutBlast-godot*.${{ matrix.godot-so-suffix }}"
 
   upload-gdextension:
     name: Upload GDExtension bundle
