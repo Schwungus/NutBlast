@@ -22,12 +22,12 @@ namespace {
     }
 } // namespace
 
-NutBlast::NutBlast() {
+NutBlastSingleton::NutBlastSingleton() {
     NutBlast_SetLogger(nb_logger);
     NutBlast_SetLogLevel(NB_LogInfo);
 }
 
-void NutBlast::init(const godot::String& game_id, int max_channels) {
+void NutBlastSingleton::init(const godot::String& game_id, int max_channels) {
     NutBlast_Init({
         .game_id = game_id.ascii().get_data(),
         .max_channels = static_cast<NutBlast_ChannelID>(max_channels),
@@ -40,31 +40,35 @@ void NutBlastPeer::_bind_methods() {
     // ClassDB::bind_method(D_METHOD("print_type", "variant"), &NutBlastPeer::print_type);
 }
 
-void NutBlast::_bind_methods() {
+void NutBlastSingleton::_bind_methods() {
     using namespace godot;
 
-    ClassDB::bind_method(D_METHOD("init", "string", "number"), &NutBlast::init);
+    ClassDB::bind_method(D_METHOD("init", "string", "number"), &NutBlastSingleton::init);
 }
 
 namespace {
-    NutBlast* singleton = nullptr;
+    NutBlastSingleton* singleton = nullptr;
 
     void initialize_peer(godot::ModuleInitializationLevel p_level) {
-        if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE)
-            GDREGISTER_CLASS(NutBlastPeer);
+        using namespace godot;
+
+        if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE)
+            ClassDB::register_class<NutBlastPeer>();
     }
 
     void terminate_peer(godot::ModuleInitializationLevel p_level) {
-        if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
+        using namespace godot;
+
+        if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
         }
     }
 
     void initialize_singleton(godot::ModuleInitializationLevel p_level) {
         using namespace godot;
 
-        if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
-            ClassDB::register_class<NutBlast>();
-            singleton = memnew(NutBlast);
+        if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
+            ClassDB::register_class<NutBlastSingleton>();
+            singleton = memnew(NutBlastSingleton);
             Engine::get_singleton()->register_singleton("NutBlast", singleton);
         }
     }
@@ -72,7 +76,7 @@ namespace {
     void terminate_singleton(godot::ModuleInitializationLevel p_level) {
         using namespace godot;
 
-        if (p_level == godot::MODULE_INITIALIZATION_LEVEL_SCENE) {
+        if (p_level == MODULE_INITIALIZATION_LEVEL_SCENE) {
             Engine::get_singleton()->unregister_singleton("NutBlast");
             memdelete(singleton);
             singleton = nullptr;
@@ -93,5 +97,6 @@ extern "C" GDExtensionBool GDE_EXPORT NutBlast_godot_init(GDExtensionInterfaceGe
     init_obj.register_terminator(terminate_singleton);
 
     init_obj.set_minimum_library_initialization_level(MODULE_INITIALIZATION_LEVEL_SCENE);
+
     return init_obj.init();
 }

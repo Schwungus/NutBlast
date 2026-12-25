@@ -156,14 +156,29 @@ if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
 
     FetchContent_MakeAvailable(godot-cpp)
 
-    add_library(NutBlast-godot SHARED ${CMAKE_CURRENT_SOURCE_DIR}/src/godot/NutBlast-godot.cpp)
-    target_include_directories(NutBlast-godot PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/godot)
+    add_library(NutBlast-godot SHARED ${CMAKE_SOURCE_DIR}/src/godot/NutBlast-godot.cpp)
+    target_include_directories(NutBlast-godot PRIVATE ${CMAKE_SOURCE_DIR}/src/godot)
     target_link_libraries(NutBlast-godot PRIVATE NutBlast godot::cpp)
 
     set_target_properties(NutBlast-godot PROPERTIES
         COMPILE_WARNING_AS_ERROR ON
         CXX_SCAN_FOR_MODULES OFF
         OUTPUT_NAME NutBlast-godot.${NB_GODOT_SUFFIX}.$<IF:$<CONFIG:Debug>,debug,release>)
+
+    set(SAMPLE_PROJECT_ADDON_DIR "${CMAKE_SOURCE_DIR}/godot/addons/NutBlast")
+
+    add_custom_command(TARGET NutBlast-godot POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E make_directory "${SAMPLE_PROJECT_ADDON_DIR}/bin"
+
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            $<TARGET_FILE:NutBlast-godot>
+            "${SAMPLE_PROJECT_ADDON_DIR}/bin/$<TARGET_FILE_NAME:NutBlast-godot>"
+
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different
+            "${CMAKE_SOURCE_DIR}/src/godot/NutBlast.gdextension"
+            "${SAMPLE_PROJECT_ADDON_DIR}/NutBlast.gdextension"
+
+        COMMENT "Deploying NutBlast GDExtension to sample project...")
 endif()
 
 set(BUILD_SHARED_LIBS ${NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE})

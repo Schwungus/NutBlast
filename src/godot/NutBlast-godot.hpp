@@ -32,14 +32,14 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
 #endif
 };
 
-class NutBlast : public godot::Object {
-    GDCLASS(NutBlast, godot::Object)
+class NutBlastSingleton : public godot::Object {
+    GDCLASS(NutBlastSingleton, godot::Object)
 
   protected:
     static void _bind_methods();
 
   public:
-    NutBlast();
+    NutBlastSingleton();
 
     void init(const godot::String&, int);
 };

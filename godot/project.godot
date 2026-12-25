@@ -11,6 +11,7 @@ config_version=5
 [application]
 
 config/name="godot"
+run/main_scene="uid://dvcg5rqbbpuvt"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
