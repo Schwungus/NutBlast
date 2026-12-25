@@ -17,7 +17,7 @@ if(PROJECT_IS_TOP_LEVEL AND EMSCRIPTEN)
 endif()
 
 if(EMSCRIPTEN)
-    add_compile_options(-pthread -matomics -mbulk-memory -fno-exceptions)
+    add_compile_options(-matomics -mbulk-memory -fno-exceptions)
     add_link_options(-fno-exceptions)
 endif()
 
