@@ -5,6 +5,7 @@ project(NutBlast
     LANGUAGES C CXX)
 
 option(NUTBLAST_BUILD_TEST "Build a NutBlast test binary?" ${PROJECT_IS_TOP_LEVEL})
+option(NUTBLAST_BUILD_GODOT_MODULE "Build a Godot extension DLL?" ${PROJECT_IS_TOP_LEVEL})
 option(NUTBLAST_DEV_LOCALHOST "Connect to ws://localhost:36900 by default? Useful for debugging the server" OFF)
 
 set(NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE ${BUILD_SHARED_LIBS})
@@ -121,6 +122,21 @@ if(NUTBLAST_BUILD_TEST)
         # raylib's `WindowShouldClose` crashes at runtime without asyncify
         target_link_options(NutBlast-test PRIVATE "-sASYNCIFY")
     endif()
+endif()
+
+if(NUTBLAST_BUILD_GODOT_MODULE)
+    set(GODOTCPP_API_VERSION "4.5" CACHE INTERNAL "")
+
+    FetchContent_Declare(godot-cpp
+        GIT_REPOSITORY https://github.com/godotengine/godot-cpp.git
+        GIT_TAG 10.0.1-stable
+        EXCLUDE_FROM_ALL)
+
+    FetchContent_MakeAvailable(godot-cpp)
+
+    add_library(NutBlast-godot SHARED ${CMAKE_CURRENT_SOURCE_DIR}/src/NutBlast-godot.cpp)
+    target_link_libraries(NutBlast-godot PRIVATE NutBlast godot::cpp)
+    set_property(TARGET NutBlast-godot PROPERTY COMPILE_WARNING_AS_ERROR ON)
 endif()
 
 set(BUILD_SHARED_LIBS ${NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE})
