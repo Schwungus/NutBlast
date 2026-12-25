@@ -33,8 +33,7 @@ if(NUTBLAST_DEV_LOCALHOST)
 endif()
 
 FetchContent_Declare(json
-    GIT_REPOSITORY https://github.com/nlohmann/json.git
-    GIT_TAG v3.12.0
+    URL https://github.com/nlohmann/json/releases/download/v3.12.0/json.tar.xz
     OVERRIDE_FIND_PACKAGE
     EXCLUDE_FROM_ALL)
 
