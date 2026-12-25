@@ -10,13 +10,17 @@ on:
       - src/**
       - include/**
 
+concurrency:
+  group: ${{ github.ref_name }}
+  cancel-in-progress: true
+
 jobs:
   build:
     name: Build for ${{ matrix.name }} with ${{ matrix.compiler }} (${{ matrix.build-type }})
     runs-on: ${{ matrix.os }}
 
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         build-type: [Debug, Release]
         name: [Linux, Win32, Win64, HTML5]
