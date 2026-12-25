@@ -83,9 +83,10 @@ jobs:
         uses: actions/cache@v6
         with:
           path: build
-          key: ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ github.ref_name }}-${{ hashFiles('CMakeLists.txt') }}
+          key: ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ matrix.build-type }}-${{ github.ref_name }}-${{ hashFiles('CMakeLists.txt') }}
           restore-keys: |
-            ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ github.ref_name }}-
+            ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ matrix.build-type }}-${{ github.ref_name }}-
+            ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ matrix.build-type }}-
             ${{ env.CACHE_BUST }}-${{ matrix.name }}-
 
       - name: Configure
