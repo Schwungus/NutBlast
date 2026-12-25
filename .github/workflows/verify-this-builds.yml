@@ -19,22 +19,23 @@ jobs:
       fail-fast: false
       matrix:
         build-type: [Debug, Release]
+        name: [Linux, Win32, Win64, HTML5]
         include:
-          - os: ubuntu-latest
-            name: Linux
+          - name: Linux
             compiler: GCC
+            os: ubuntu-latest
 
-          - os: windows-latest
-            name: Win32
+          - name: Win32
             compiler: MSVC
+            os: windows-latest
 
-          - os: windows-latest
-            name: Win64
+          - name: Win64
             compiler: MSVC
+            os: windows-latest
 
-          - os: ubuntu-latest
-            name: HTML5
+          - name: HTML5
             compiler: Emscripten
+            os: ubuntu-latest
 
     env:
       CACHE_BUST: 3
