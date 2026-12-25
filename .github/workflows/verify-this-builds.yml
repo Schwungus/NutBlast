@@ -133,7 +133,7 @@ jobs:
       - name: Fetch DLLs
         uses: actions/download-artifact@v8
         with:
-          name: godot-*
+          pattern: godot-*
           path: addons/NutBlast-godot/bin
           merge-multiple: true
 
