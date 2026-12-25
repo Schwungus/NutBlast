@@ -12,7 +12,7 @@ on:
 
 jobs:
   build:
-    name: Build for ${{ matrix.name }} with ${{ matrix.compiler }}
+    name: Build for ${{ matrix.name }} with ${{ matrix.compiler }} (${{ matrix.build-type }})
     runs-on: ${{ matrix.os }}
 
     strategy:
