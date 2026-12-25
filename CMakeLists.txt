@@ -107,6 +107,10 @@ install(TARGETS NutBlast ${NB_LIBS}
     ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
     PUBLIC_HEADER DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
+if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
+    set(CMAKE_POSITION_INDEPENDENT_CODE OFF)
+endif()
+
 if(NUTBLAST_BUILD_EXAMPLES)
     FetchContent_Declare(raylib
         GIT_REPOSITORY https://github.com/raysan5/raylib.git
@@ -161,6 +165,7 @@ if(PROJECT_IS_TOP_LEVEL AND NUTBLAST_BUILD_GODOT_MODULE)
     target_link_libraries(NutBlast-godot PRIVATE NutBlast godot::cpp)
 
     set_target_properties(NutBlast-godot PROPERTIES
+        POSITION_INDEPENDENT_CODE ON
         COMPILE_WARNING_AS_ERROR ON
         CXX_SCAN_FOR_MODULES OFF
         OUTPUT_NAME NutBlast-godot.${NB_GODOT_SUFFIX}.$<IF:$<CONFIG:Debug>,debug,release>)
