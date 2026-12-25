@@ -8,8 +8,6 @@ option(NUTBLAST_BUILD_EXAMPLES "Build example binaries?" ${PROJECT_IS_TOP_LEVEL}
 option(NUTBLAST_BUILD_GODOT_MODULE "Build a Godot extension DLL?" ${PROJECT_IS_TOP_LEVEL})
 option(NUTBLAST_DEV_LOCALHOST "Connect to ws://localhost:36900 by default? Useful for debugging the server" OFF)
 
-set(NB_CXX_STANDARD 20)
-
 set(NB_BUILD_SHARED_LIBS_ORIGINAL_VALUE ${BUILD_SHARED_LIBS})
 set(BUILD_SHARED_LIBS OFF)
 
@@ -28,13 +26,14 @@ add_library(NutBlast
     ${CMAKE_CURRENT_SOURCE_DIR}/src/library/NutBlast.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/include/NutBlast.h)
 
+target_compile_features(NutBlast PUBLIC cxx_std_20)
+
 target_include_directories(NutBlast
     PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
 set_target_properties(NutBlast PROPERTIES
     COMPILE_WARNING_AS_ERROR ON
-    CXX_SCAN_FOR_MODULES OFF
-    CXX_STANDARD ${NB_CXX_STANDARD})
+    CXX_SCAN_FOR_MODULES OFF)
 
 if(NUTBLAST_DEV_LOCALHOST)
     target_compile_definitions(NutBlast PUBLIC NUTBLAST_DEV_LOCALHOST)
@@ -160,7 +159,6 @@ if(NUTBLAST_BUILD_GODOT_MODULE)
     set_target_properties(NutBlast-godot PROPERTIES
         COMPILE_WARNING_AS_ERROR ON
         CXX_SCAN_FOR_MODULES OFF
-        CXX_STANDARD ${NB_CXX_STANDARD}
         OUTPUT_NAME NutBlast-godot.${NB_GODOT_SUFFIX}.$<IF:$<CONFIG:Debug>,debug,release>)
 endif()
 
