@@ -1,4 +1,5 @@
 #include <deque>
+#include <unordered_set>
 
 #include <godot_cpp/classes/multiplayer_peer_extension.hpp>
 
@@ -16,6 +17,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     Message current_packet;
     int target_peer, transfer_channel;
     godot::MultiplayerPeer::TransferMode transfer_mode;
+    std::unordered_set<NutBlast_PlayerID> last_known_peers;
 
   protected:
     static void _bind_methods();
@@ -65,5 +67,5 @@ class NutBlastSingleton : public godot::Object {
     NutBlastSingleton();
     ~NutBlastSingleton();
 
-    void init(const godot::String&, int);
+    void init(const godot::String& game_id);
 };

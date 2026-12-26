@@ -338,7 +338,11 @@ void NutBlast_PurgeMetadata(void);
 /// Sets the specified player as the new master if you are the lobby's master. Silently ignored otherwise.
 void NutBlast_SetMaster(NutBlast_PlayerID);
 
+/// TODO: document.
 typedef int64_t NutBlast_Nanos;
+
+/// TODO: document.
+NutBlast_Nanos NutBlast_GetPlayerBirth(NutBlast_PlayerID);
 
 /// Internal timing utility.
 NutBlast_Nanos NutBlast_TimeNS(void);

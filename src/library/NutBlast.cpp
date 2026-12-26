@@ -1338,18 +1338,35 @@ extern "C" void NutBlast_Cleanup() {
     rtc::Cleanup().wait();
 }
 
+extern "C" NutBlast_Nanos NutBlast_GetPlayerBirth(NutBlast_PlayerID pid) {
+    using namespace NutBlast;
+
+    if (!NutBlast_IsOnline())
+        return 0;
+
+    if (pid == NutBlast_GetPlayerID())
+        return our_birth;
+
+    if (!NutBlast_IsPlayerInLobby(pid))
+        return 0;
+
+    return players.at(pid)->birth;
+}
+
 extern "C" const char* NutBlast_GetPlayerField(NutBlast_PlayerID pid, const char* name) {
+    using namespace NutBlast;
+
     if (!name)
         return nullptr;
 
     // could be 0 == 0 btw: `NutBlast_GetPlayerID()` returns 0 until connected to a lobby
     if (pid == NutBlast_GetPlayerID())
-        return NutBlast::player_meta.contains(name) ? NutBlast::player_meta.at(name).c_str() : nullptr;
+        return player_meta.contains(name) ? player_meta.at(name).c_str() : nullptr;
 
     if (!NutBlast_IsPlayerInLobby(pid))
         return nullptr;
 
-    const auto& player = NutBlast::players.at(pid);
+    const auto& player = players.at(pid);
     return player->meta.contains(name) ? player->meta.at(name).c_str() : nullptr;
 }
 

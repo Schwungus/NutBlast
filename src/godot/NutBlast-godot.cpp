@@ -1,4 +1,4 @@
-#include "NutBlast-godot.hpp"
+#include <unordered_set>
 
 #include <gdextension_interface.h>
 #include <godot_cpp/classes/engine.hpp>
@@ -6,8 +6,11 @@
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/defs.hpp>
 #include <godot_cpp/godot.hpp>
+#include <godot_cpp/variant/string_name.hpp>
 
 #include <NutBlast.h>
+
+#include "NutBlast-godot.hpp"
 
 static void nb_logger(NutBlast_LogLevel level, const char* line) {
     switch (level) {
@@ -58,32 +61,21 @@ bool NutBlastPeer::is_master() const {
     return get_master() == get_our_id();
 }
 
-class PeerMap {
-    godot::AHashMap<NutBlast_PlayerID, int> peers;
-    int peer_counter = 1;
+// BEGIN LLM SLOP
+static inline int32_t birth2godot(int64_t birth) {
+    uint64_t x = static_cast<uint64_t>(birth);
+    x += 0x9e3779b97f4a7c15ULL;
+    x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL;
+    x = x ^ (x >> 31);
 
-  public:
-    int get(NutBlast_PlayerID id) const {
-        return peers.get(id);
-    }
+    // [2, INT32_MAX] — never 0 (broadcast), never 1 (TARGET_PEER_SERVER)
+    return static_cast<int32_t>((x % static_cast<uint64_t>(INT32_MAX - 1)) + 2);
+}
+// END LLM SLOP
 
-    void add(NutBlast_PlayerID id) {
-        peers.insert(id, peer_counter++);
-    }
-
-    void remove(NutBlast_PlayerID id) {
-        peers.erase(id);
-    }
-
-    void reset() {
-        peers.clear();
-        peer_counter = 1;
-    }
-};
-
-static PeerMap& get_peers() {
-    static PeerMap peer_map;
-    return peer_map;
+static inline int32_t nb2godot(NutBlast_PlayerID id) {
+    return birth2godot(NutBlast_GetPlayerBirth(id));
 }
 
 NutBlastPeer::NutBlastPeer() {}
@@ -98,7 +90,7 @@ void NutBlastPeer::_disconnect_peer(int p_peer, bool) {
 }
 
 int NutBlastPeer::_get_unique_id() const {
-    return get_peers().get(get_our_id());
+    return nb2godot(NutBlast_GetPlayerID());
 }
 
 void NutBlastPeer::_poll() {
@@ -117,10 +109,25 @@ void NutBlastPeer::_poll() {
             incoming.push_back({
                 .data = std::move(data),
                 .channel = channel,
-                .from = get_peers().get(msg.from),
+                .from = nb2godot(msg.from),
             });
         }
     }
+
+    std::unordered_set<NutBlast_PlayerID> current_peers(NUTBLAST_MAX_PLAYERS);
+
+    for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
+        current_peers.insert(*ptr);
+
+    for (const auto& id : current_peers)
+        if (!last_known_peers.contains(id))
+            emit_signal("peer_connected", nb2godot(id));
+
+    for (const auto& id : last_known_peers)
+        if (!current_peers.contains(id))
+            emit_signal("peer_disconnected", nb2godot(id));
+
+    last_known_peers = std::move(current_peers);
 }
 
 int NutBlastPeer::_get_available_packet_count() const {
@@ -176,7 +183,7 @@ godot::Error NutBlastPeer::_put_packet(const uint8_t* p_buffer, int32_t p_buffer
         if (id == NutBlast_GetPlayerID())
             continue;
 
-        const auto peer = get_peers().get(id);
+        const auto peer = nb2godot(id);
         bool send = false;
 
         switch (target_peer) {
@@ -256,33 +263,16 @@ int NutBlastPeer::_get_max_packet_size() const {
 NutBlastSingleton::NutBlastSingleton() {
     NutBlast_SetLogger(nb_logger);
     NutBlast_SetLogLevel(NB_LogInfo);
-
-    NutBlast_OnArrived([]() {
-        get_peers().reset();
-        get_peers().add(NutBlast_GetPlayerID());
-    });
-
-    NutBlast_OnPlayerJoined([](NutBlast_PlayerID id) {
-        get_peers().add(id);
-    });
-
-    NutBlast_OnPlayerLeft([](NutBlast_PlayerID id, NutBlast_Reason) {
-        get_peers().remove(id);
-    });
-
-    NutBlast_OnDisconnected([](NutBlast_Reason) {
-        get_peers().reset();
-    });
 }
 
 NutBlastSingleton::~NutBlastSingleton() {
     NutBlast_Cleanup();
 }
 
-void NutBlastSingleton::init(const godot::String& game_id, int max_channels) {
+void NutBlastSingleton::init(const godot::String& game_id) {
     NutBlast_Init({
         .game_id = game_id.ascii().get_data(),
-        .max_channels = static_cast<NutBlast_ChannelID>(max_channels),
+        .max_channels = NUTBLAST_MAX_CHANNELS,
     });
 }
 
@@ -306,7 +296,7 @@ void NutBlastPeer::_bind_methods() {
 void NutBlastSingleton::_bind_methods() {
     using namespace godot;
 
-    ClassDB::bind_method(D_METHOD("init", "game_id", "max_channels"), &NutBlastSingleton::init);
+    ClassDB::bind_method(D_METHOD("init", "game_id"), &NutBlastSingleton::init);
 }
 
 static NutBlastSingleton* singleton = nullptr;
