@@ -267,8 +267,8 @@ void NutBlastPeer::_bind_methods() {
     using namespace godot;
 
     ClassDB::bind_method(D_METHOD("join", "lobby_id"), &NutBlastPeer::join);
-    ClassDB::bind_method(D_METHOD("host", "max_players", "unlisted"), &NutBlastPeer::host);
-    ClassDB::bind_method(D_METHOD("idgaf", "max_players", "unlisted"), &NutBlastPeer::idgaf);
+    ClassDB::bind_method(D_METHOD("host", "max_players", "unlisted"), &NutBlastPeer::host, DEFVAL(false));
+    ClassDB::bind_method(D_METHOD("idgaf", "max_players", "unlisted"), &NutBlastPeer::idgaf, DEFVAL(false));
 
     ClassDB::bind_method(D_METHOD("is_connecting"), &NutBlastPeer::is_connecting);
     ClassDB::bind_method(D_METHOD("is_online"), &NutBlastPeer::is_online);

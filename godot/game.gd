@@ -11,7 +11,7 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_player_disconnected)
 
 	var peer := NutBlastPeer.new()
-	peer.idgaf(16, false)
+	peer.idgaf(16)
 	multiplayer.multiplayer_peer = peer
 
 
