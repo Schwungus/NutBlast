@@ -1,18 +1,39 @@
 #include <godot_cpp/classes/multiplayer_peer_extension.hpp>
 
+#include <NutBlast.h>
+
+struct Message {
+    godot::Vector<uint8_t> data;
+    int channel, from;
+};
+
 class NutBlastPeer : public godot::MultiplayerPeerExtension {
-    GDCLASS(NutBlastPeer, godot::MultiplayerPeerExtension)
+    GDCLASS(NutBlastPeer, MultiplayerPeerExtension)
+
+    godot::Vector<Message> packets;
 
   protected:
     static void _bind_methods();
 
-#if 0
   public:
-    godot::Error create_server(int port, int max_clients);
-    godot::Error create_client(const godot::String& url, int port);
+    NutBlastPeer();
+
+    godot::Error join(NutBlast_LobbyID lobby_id);
+    godot::Error host(int max_players, bool listed);
+    godot::Error idgaf(int max_players, bool listed);
+
+    bool is_connecting() const;
+    bool is_online() const;
+    bool is_ready() const;
+
+    NutBlast_PlayerID get_our_id() const;
+    NutBlast_PlayerID get_master() const;
+    bool is_master() const;
 
     void _close() override;
     void _disconnect_peer(int p_peer, bool p_force) override;
+    void _poll() override;
+#if 0
     int _get_available_packet_count() const override;
     godot::Error _get_packet(const uint8_t** r_buffer, int32_t* r_buffer_size) override;
     int _get_packet_peer() const override;
@@ -24,7 +45,6 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     bool _is_server() const override;
     godot::MultiplayerPeer::ConnectionStatus _get_connection_status() const override;
     int _get_max_packet_size() const override;
-    void _poll() override;
     godot::Error _put_packet(const uint8_t* p_buffer, int32_t p_buffer_size) override;
     void _set_target_peer(int p_peer) override;
     void _set_transfer_channel(int p_channel) override;
@@ -33,7 +53,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
 };
 
 class NutBlastSingleton : public godot::Object {
-    GDCLASS(NutBlastSingleton, godot::Object)
+    GDCLASS(NutBlastSingleton, Object)
 
   protected:
     static void _bind_methods();

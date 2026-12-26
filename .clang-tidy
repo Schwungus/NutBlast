@@ -11,5 +11,6 @@ Checks: [
     misc-*,
     -misc-non-private-member-variables-in-classes, # L: reports `struct` members should be private
     -misc-use-internal-linkage, # L: IT'S EVERYWHERE and i don't care
+    -misc-use-anonymous-namespace, # i like `static` better than a whole level of indentation
     cppcoreguidelines-init-variables,
   ]
