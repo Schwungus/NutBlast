@@ -1,12 +1,13 @@
 #include <deque>
 #include <unordered_set>
+#include <vector>
 
 #include <godot_cpp/classes/multiplayer_peer_extension.hpp>
 
 #include <NutBlast.h>
 
 struct Message {
-    godot::Vector<uint8_t> data;
+    std::vector<uint8_t> data;
     int channel, from;
 };
 

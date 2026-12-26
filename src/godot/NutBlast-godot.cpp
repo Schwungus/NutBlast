@@ -96,11 +96,10 @@ void NutBlastPeer::_poll() {
         NutBlast_Message msg = {0};
 
         while (NutBlast_NextMessage(channel, &msg)) {
-            godot::Vector<uint8_t> data;
-            data.reserve(static_cast<decltype(data)::Size>(msg.size));
+            std::vector<uint8_t> data(msg.size);
 
             for (size_t i = 0; i < msg.size; i++)
-                data.append(msg.data[i]);
+                data[i] = msg.data[i];
 
             incoming.push_back({
                 .data = std::move(data),
@@ -139,7 +138,7 @@ godot::Error NutBlastPeer::_get_packet(const uint8_t** r_buffer, int32_t* r_buff
         current_packet = incoming.front();
         incoming.pop_front();
 
-        *r_buffer = current_packet.data.ptr();
+        *r_buffer = current_packet.data.data();
         *r_buffer_size = static_cast<int32_t>(current_packet.data.size());
 
         return godot::Error::OK;
@@ -173,31 +172,26 @@ godot::Error NutBlastPeer::_put_packet(const uint8_t* p_buffer, int32_t p_buffer
     //     transfer_mode
     // );
 
+    if (target_peer == TARGET_PEER_SERVER)
+        return godot::ERR_DOES_NOT_EXIST;
+
     for (const NutBlast_PlayerID* ptr = NutBlast_ListPlayers(); *ptr; ptr++) {
-        const auto id = *ptr;
+        const auto peer = nb2godot(*ptr);
 
-        if (id == NutBlast_GetPlayerID())
+        if (peer == _get_unique_id())
             continue;
 
-        const auto peer = nb2godot(id);
-        bool send = false;
+        if (target_peer != TARGET_PEER_BROADCAST) {
+            if (target_peer < TARGET_PEER_BROADCAST && peer == -target_peer)
+                continue;
 
-        switch (target_peer) {
-        case TARGET_PEER_BROADCAST:
-            send = true;
-            break;
-        case TARGET_PEER_SERVER:
-            break;
-        default:
-            send = target_peer < 0 ? peer != -target_peer : peer == target_peer;
+            if (target_peer > TARGET_PEER_SERVER && peer != target_peer)
+                continue;
         }
-
-        if (!send)
-            continue;
 
         NutBlast_Send({
             .channel = static_cast<NutBlast_ChannelID>(transfer_channel),
-            .to = id,
+            .to = *ptr,
             .data = p_buffer,
             .size = static_cast<size_t>(p_buffer_size),
             .reliable = transfer_mode == TRANSFER_MODE_RELIABLE,
@@ -231,14 +225,11 @@ void NutBlastPeer::_set_transfer_mode(godot::MultiplayerPeer::TransferMode p_mod
 }
 
 godot::MultiplayerPeer::TransferMode NutBlastPeer::_get_packet_mode() const {
-    return godot::MultiplayerPeer::TRANSFER_MODE_RELIABLE; // TODO: unstub
+    return transfer_mode;
 }
 
 godot::MultiplayerPeer::ConnectionStatus NutBlastPeer::_get_connection_status() const {
     using godot::MultiplayerPeer;
-
-    // TODO: maybe `is_online()` _is_ the right way to signal `CONNECTION_CONNECTED`? i've no idea if switching to
-    // `CONNECTION_CONNECTING` after `CONNECTION_CONNECTED` would break things.
 
     if (is_ready())
         return ConnectionStatus::CONNECTION_CONNECTED;

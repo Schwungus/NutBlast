@@ -244,7 +244,10 @@ namespace NutBlast {
         }
 
         bool is_ready() const {
-            return unreliable_dc && reliable_dc && ping_dc;
+            for (const auto& dc : {unreliable_dc, reliable_dc, ping_dc})
+                if (dc == nullptr || !dc->isOpen())
+                    return false;
+            return true;
         }
 
         void drain_incoming_offers_and_candidates();
@@ -1256,7 +1259,7 @@ extern "C" bool NutBlast_IsReady() {
         return false;
 
     for (const auto& [id, player] : players)
-        if (!player->is_ready())
+        if (!player->is_ready() || !player->fire_ready.fired())
             return false;
 
     return true;

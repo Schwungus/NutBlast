@@ -1,10 +1,19 @@
 extends Node2D
 
-var id: int = 0
+
+const SPEED := 500.0
+
 
 func _ready() -> void:
-	pass
+	set_process(is_multiplayer_authority())
+	$Camera2D.enabled = is_multiplayer_authority()
 
 
 func _process(delta: float) -> void:
-	pass
+	var dir := Vector2.ZERO
+
+	dir.x += Input.get_axis("move_left", "move_right")
+	dir.y += Input.get_axis("move_up", "move_down")
+	dir = dir.normalized()
+
+	translate(dir * SPEED * delta)

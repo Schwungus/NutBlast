@@ -4,3 +4,8 @@
 
 [node name="Game" type="Node2D" unique_id=1298255540]
 script = ExtResource("1_80nbo")
+
+[node name="Line2D" type="Line2D" parent="." unique_id=1588737359]
+points = PackedVector2Array(300, 0, 0, 0, 0, 300)
+
+[node name="Players" type="Node2D" parent="." unique_id=1583211422]
