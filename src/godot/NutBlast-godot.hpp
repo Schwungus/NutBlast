@@ -1,3 +1,5 @@
+#pragma once
+
 #include <deque>
 #include <unordered_set>
 #include <vector>
@@ -33,6 +35,8 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     bool is_connecting() const;
     bool is_online() const;
     bool is_ready() const;
+
+    bool is_relayed(int peer) const;
 
     int get_master() const;
     bool is_master() const;

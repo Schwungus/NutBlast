@@ -41,7 +41,7 @@
 #include <nlohmann/json.hpp>
 
 #ifdef __EMSCRIPTEN__
-#include <emscripten/val.h>
+#include <emscripten.h>
 #endif
 
 #if defined(_WIN32)
@@ -1273,20 +1273,25 @@ extern "C" bool NutBlast_IsPlayerConnectionRelayed(NutBlast_PlayerID pid) {
 
 #ifdef __EMSCRIPTEN__
     const int id = (*player->pc).*get(NutBlast::IdMember());
-    const auto js = emscripten::val::global("WEBRTC")["peerConnectionsMap"][id];
 
-    if (js.isUndefined() || js.isNull())
-        return false;
+    // clang-format off
+    // BEGIN LLM SLOP
+    return EM_ASM_INT({
+        const ctx = globalThis.__dc_rtc;
 
-    const auto pair = js["__selectedCandidatePair"];
+        if (!ctx)
+		    return 0;
 
-    if (pair.isUndefined() || pair.isNull())
-        return false;
+        const js = ctx.peerConnectionsMap[$0];
 
-    const auto local_type = pair["localType"].as<std::string>();
-    const auto remote_type = pair["remoteType"].as<std::string>();
+        if (!js || !js.__selectedCandidatePair)
+		    return 0;
 
-    return local_type == "relay" || remote_type == "relay";
+        const pair = js.__selectedCandidatePair;
+  		return (pair.localType === "relay" || pair.remoteType === "relay") ? 1 : 0;
+  	}, id) != 0;
+    // END LLM SLOP
+    // clang-format on
 #else
     rtc::Candidate local_c, remote_c;
 

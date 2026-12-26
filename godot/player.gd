@@ -6,7 +6,9 @@ const SPEED := 500.0
 
 func _ready() -> void:
 	set_process(is_multiplayer_authority())
-	$Camera2D.enabled = is_multiplayer_authority()
+
+	if is_multiplayer_authority():
+		$Camera2D.make_current()
 
 
 func _process(delta: float) -> void:

@@ -78,6 +78,14 @@ bool NutBlastPeer::is_master() const {
     return get_master() == _get_unique_id();
 }
 
+bool NutBlastPeer::is_relayed(int peer) const {
+    for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
+        if (nb2godot(*ptr) == peer)
+            return NutBlast_IsPlayerConnectionRelayed(*ptr);
+
+    return false;
+}
+
 NutBlastPeer::NutBlastPeer() {}
 
 void NutBlastPeer::_close() {
@@ -273,6 +281,8 @@ void NutBlastPeer::_bind_methods() {
     ClassDB::bind_method(D_METHOD("is_connecting"), &NutBlastPeer::is_connecting);
     ClassDB::bind_method(D_METHOD("is_online"), &NutBlastPeer::is_online);
     ClassDB::bind_method(D_METHOD("is_ready"), &NutBlastPeer::is_ready);
+
+    ClassDB::bind_method(D_METHOD("is_relayed", "peer"), &NutBlastPeer::is_relayed);
 
     ClassDB::bind_method(D_METHOD("get_master"), &NutBlastPeer::get_master);
     ClassDB::bind_method(D_METHOD("is_master"), &NutBlastPeer::is_master);
