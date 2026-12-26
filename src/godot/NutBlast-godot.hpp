@@ -33,8 +33,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     bool is_online() const;
     bool is_ready() const;
 
-    NutBlast_PlayerID get_our_id() const;
-    NutBlast_PlayerID get_master() const;
+    int get_master() const;
     bool is_master() const;
 
     void _close() override;

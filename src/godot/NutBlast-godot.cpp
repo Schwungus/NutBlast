@@ -49,20 +49,8 @@ bool NutBlastPeer::is_ready() const {
     return NutBlast_IsReady();
 }
 
-NutBlast_PlayerID NutBlastPeer::get_our_id() const {
-    return NutBlast_GetPlayerID();
-}
-
-NutBlast_PlayerID NutBlastPeer::get_master() const {
-    return NutBlast_GetMasterID();
-}
-
-bool NutBlastPeer::is_master() const {
-    return get_master() == get_our_id();
-}
-
 // BEGIN LLM SLOP
-static inline int32_t birth2godot(int64_t birth) {
+static inline int32_t birth2godot(NutBlast_Nanos birth) {
     uint64_t x = static_cast<uint64_t>(birth);
     x += 0x9e3779b97f4a7c15ULL;
     x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
@@ -78,6 +66,18 @@ static inline int32_t nb2godot(NutBlast_PlayerID id) {
     return birth2godot(NutBlast_GetPlayerBirth(id));
 }
 
+int NutBlastPeer::_get_unique_id() const {
+    return nb2godot(NutBlast_GetPlayerID());
+}
+
+int NutBlastPeer::get_master() const {
+    return nb2godot(NutBlast_GetMasterID());
+}
+
+bool NutBlastPeer::is_master() const {
+    return get_master() == _get_unique_id();
+}
+
 NutBlastPeer::NutBlastPeer() {}
 
 void NutBlastPeer::_close() {
@@ -87,10 +87,6 @@ void NutBlastPeer::_close() {
 void NutBlastPeer::_disconnect_peer(int p_peer, bool) {
     if (p_peer == _get_unique_id())
         _close();
-}
-
-int NutBlastPeer::_get_unique_id() const {
-    return nb2godot(NutBlast_GetPlayerID());
 }
 
 void NutBlastPeer::_poll() {
@@ -287,9 +283,7 @@ void NutBlastPeer::_bind_methods() {
     ClassDB::bind_method(D_METHOD("is_online"), &NutBlastPeer::is_online);
     ClassDB::bind_method(D_METHOD("is_ready"), &NutBlastPeer::is_ready);
 
-    ClassDB::bind_method(D_METHOD("get_our_id"), &NutBlastPeer::get_our_id);
     ClassDB::bind_method(D_METHOD("get_master"), &NutBlastPeer::get_master);
-
     ClassDB::bind_method(D_METHOD("is_master"), &NutBlastPeer::is_master);
 }
 
