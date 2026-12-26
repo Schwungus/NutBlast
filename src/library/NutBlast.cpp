@@ -96,7 +96,6 @@ MakeCb(OnPlayerMetadataChanged, on_player_meta_changed, NutBlast_PlayerID, NutBl
 MakeCb(OnLobbyMetadataChanged, on_lobby_meta_changed, NutBlast_FieldDiff);
 
 namespace NutBlast {
-    constexpr const std::size_t MAX_CHANNELS = 16;
     constexpr const int MAX_RENEGOTIATION_ATTEMPTS = 3;
 
     using Metadata = std::unordered_map<std::string, std::string>;
@@ -293,7 +292,7 @@ namespace NutBlast {
     int max_players = 0;
 
     NutBlast_ChannelID max_channels = 1;
-    std::array<Locked<std::deque<Message>>, MAX_CHANNELS> recv_queues;
+    std::array<Locked<std::deque<Message>>, NUTBLAST_MAX_CHANNELS> recv_queues;
 
     enum class Mode {
         Host,
@@ -815,8 +814,8 @@ extern "C" void NutBlast_Init(NutBlast_InitOptions opts) {
         return;
     }
 
-    if (opts.max_channels > MAX_CHANNELS) {
-        error("Expected up to {} channels, got {}", MAX_CHANNELS, opts.max_channels);
+    if (opts.max_channels > NUTBLAST_MAX_CHANNELS) {
+        error("Expected up to {} channels, got {}", NUTBLAST_MAX_CHANNELS, opts.max_channels);
         return;
     }
 
@@ -1190,6 +1189,11 @@ extern "C" void NutBlast_Send(NutBlast_SendOptions opts) {
 
     if (!opts.size)
         opts.size = std::strlen(reinterpret_cast<const char*>(opts.data)) + 1;
+
+    if (opts.size > NUTBLAST_MAX_MESSAGE_SIZE) {
+        error("Sending message over the size limit ({} > {})", opts.size, NUTBLAST_MAX_MESSAGE_SIZE);
+        return;
+    }
 
     rtc::binary buf(1 + opts.size);
     buf[0] = rtc::byte(opts.channel);

@@ -46,9 +46,13 @@ extern "C" {
 
 #define NUTBLAST_MAX_FIELDS 16
 
+#define NUTBLAST_MAX_CHANNELS 16
+
 #define NUTBLAST_FIELD_NAME_MAX 255
 
 #define NUTBLAST_FIELD_VALUE_MAX 1023
+
+#define NUTBLAST_MAX_MESSAGE_SIZE ((size_t)(8 * 1024 * 1024))
 
 /// A universally agreed upon "lobby name" field.
 #define NUTBLAST_FIELD_LOBBY_NAME "NutBlast.lobby.name"

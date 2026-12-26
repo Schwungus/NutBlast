@@ -9,5 +9,5 @@ func _ready() -> void:
 	multiplayer.multiplayer_peer = peer
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	pass

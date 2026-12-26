@@ -1,3 +1,5 @@
+#include <deque>
+
 #include <godot_cpp/classes/multiplayer_peer_extension.hpp>
 
 #include <NutBlast.h>
@@ -10,7 +12,10 @@ struct Message {
 class NutBlastPeer : public godot::MultiplayerPeerExtension {
     GDCLASS(NutBlastPeer, MultiplayerPeerExtension)
 
-    godot::Vector<Message> packets;
+    std::deque<Message> incoming;
+    Message current_packet;
+    int target_peer, transfer_channel;
+    godot::MultiplayerPeer::TransferMode transfer_mode;
 
   protected:
     static void _bind_methods();
@@ -18,9 +23,9 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
   public:
     NutBlastPeer();
 
-    godot::Error join(NutBlast_LobbyID lobby_id);
-    godot::Error host(int max_players, bool listed);
-    godot::Error idgaf(int max_players, bool listed);
+    void join(NutBlast_LobbyID lobby_id);
+    void host(int max_players, bool listed);
+    void idgaf(int max_players, bool listed);
 
     bool is_connecting() const;
     bool is_online() const;
@@ -33,7 +38,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     void _close() override;
     void _disconnect_peer(int p_peer, bool p_force) override;
     void _poll() override;
-#if 0
+    godot::MultiplayerPeer::ConnectionStatus _get_connection_status() const override;
     int _get_available_packet_count() const override;
     godot::Error _get_packet(const uint8_t** r_buffer, int32_t* r_buffer_size) override;
     int _get_packet_peer() const override;
@@ -43,13 +48,11 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     godot::MultiplayerPeer::TransferMode _get_transfer_mode() const override;
     int _get_unique_id() const override;
     bool _is_server() const override;
-    godot::MultiplayerPeer::ConnectionStatus _get_connection_status() const override;
     int _get_max_packet_size() const override;
     godot::Error _put_packet(const uint8_t* p_buffer, int32_t p_buffer_size) override;
     void _set_target_peer(int p_peer) override;
     void _set_transfer_channel(int p_channel) override;
     void _set_transfer_mode(godot::MultiplayerPeer::TransferMode p_mode) override;
-#endif
 };
 
 class NutBlastSingleton : public godot::Object {

@@ -47,6 +47,8 @@ IncludeCategories:
     Priority: 50
   - Regex: "^<(std|time|int).*\\.h"
     Priority: 5
+  - Regex: "\\.hpp>$"
+    Priority: 40
   - Regex: "[^.][^h]>$"
     Priority: 0
   - Regex: "^<"
