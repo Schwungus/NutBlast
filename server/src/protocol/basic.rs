@@ -186,7 +186,7 @@ where
 {
     let capacity = usize::deserialize(deserializer)?;
 
-    if capacity < 2 || capacity >= MAX_PLAYERS {
+    if capacity < 2 || capacity > MAX_PLAYERS {
         return Err(de::Error::custom("invalid lobby capacity"));
     }
 
