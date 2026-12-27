@@ -20,7 +20,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     Message current_packet;
     int target_peer, transfer_channel;
     godot::MultiplayerPeer::TransferMode transfer_mode;
-    std::unordered_set<int> last_known_peers;
+    std::unordered_set<int> godot_peers;
 
   protected:
     static void _bind_methods();

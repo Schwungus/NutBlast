@@ -1231,19 +1231,21 @@ extern "C" bool NutBlast_NextMessage(NutBlast_ChannelID chan, NutBlast_Message* 
     }
 
     auto queue = recv_queues[chan].lock();
-
-    if (queue->empty())
-        return false;
-
     static Message msg; // keeps the buffers valid between calls
-    msg = std::move(queue->front());
-    queue->pop_front();
 
-    out->from = msg.from;
-    out->data = (const char*)msg.bytes.data();
-    out->size = msg.bytes.size();
+    while (!queue->empty()) {
+        msg = std::move(queue->front());
+        queue->pop_front();
 
-    return true;
+        if (NutBlast_IsPlayerInLobby(msg.from)) {
+            out->from = msg.from;
+            out->data = (const char*)msg.bytes.data();
+            out->size = msg.bytes.size();
+            return true;
+        }
+    }
+
+    return false;
 }
 
 extern "C" bool NutBlast_IsConnecting() {

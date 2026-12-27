@@ -93,10 +93,30 @@ void NutBlastPeer::_disconnect_peer(int p_peer, bool) {
 void NutBlastPeer::_poll() {
     NutBlast_Update();
 
+    std::unordered_set<int> current_peers(NUTBLAST_MAX_PLAYERS);
+
+    for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
+        current_peers.insert(nb2godot(*ptr));
+
+    for (const auto& peer : godot_peers)
+        if (!current_peers.contains(peer))
+            emit_signal("peer_disconnected", peer);
+
+    for (const auto& peer : current_peers)
+        if (!godot_peers.contains(peer))
+            emit_signal("peer_connected", peer);
+
+    godot_peers = std::move(current_peers);
+
     for (NutBlast_ChannelID channel = 0; channel < NUTBLAST_MAX_CHANNELS; channel++) {
         NutBlast_Message msg = {0};
 
         while (NutBlast_NextMessage(channel, &msg)) {
+            const auto id = nb2godot(msg.from);
+
+            if (!godot_peers.contains(id))
+                continue;
+
             std::vector<uint8_t> data(msg.size);
 
             for (size_t i = 0; i < msg.size; i++)
@@ -105,25 +125,10 @@ void NutBlastPeer::_poll() {
             incoming.push_back({
                 .data = std::move(data),
                 .channel = channel,
-                .from = nb2godot(msg.from),
+                .from = id,
             });
         }
     }
-
-    std::unordered_set<int> current_peers(NUTBLAST_MAX_PLAYERS);
-
-    for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
-        current_peers.insert(nb2godot(*ptr));
-
-    for (const auto& peer : last_known_peers)
-        if (!current_peers.contains(peer))
-            emit_signal("peer_disconnected", peer);
-
-    for (const auto& peer : current_peers)
-        if (!last_known_peers.contains(peer))
-            emit_signal("peer_connected", peer);
-
-    last_known_peers = std::move(current_peers);
 }
 
 int NutBlastPeer::_get_available_packet_count() const {
