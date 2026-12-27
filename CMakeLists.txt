@@ -82,8 +82,8 @@ set(MBEDTLS_USER_CONFIG_FILE ${CMAKE_CURRENT_SOURCE_DIR}/src/library/mbedtls.h C
 if(EMSCRIPTEN)
     FetchContent_Declare(datachannel-wasm
         #SOURCE_DIR /home/nonk/Sources/datachannel-wasm
-        GIT_REPOSITORY https://github.com/nonk123/datachannel-wasm.git
-        GIT_TAG 6bf2c1dbe397e1f63321f84afed252dde5345e0d
+        GIT_REPOSITORY https://github.com/Schwungus/datachannel-wasm-NutBlast.git
+        GIT_TAG 189752aa5ccb6a4fd440da911d26b26b95059a7d
         EXCLUDE_FROM_ALL)
     FetchContent_MakeAvailable(datachannel-wasm)
 
