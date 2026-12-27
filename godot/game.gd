@@ -11,17 +11,25 @@ func _ready() -> void:
 	multiplayer.peer_disconnected.connect(_on_player_disconnected)
 
 	var peer := NutBlastPeer.new()
+	peer.p2p_ready.connect(_on_p2p_ready)
 	peer.idgaf(16)
 	multiplayer.multiplayer_peer = peer
 
 
-func _on_player_connected(id: int) -> void:
-	print("hi, ", id, "!")
-
+func _spawn_player(id: int) -> void:
 	var node := preload("res://player.tscn").instantiate()
 	node.set_multiplayer_authority(id)
 	node.name = str(id)
 	players.add_child(node, true)
+
+
+func _on_p2p_ready() -> void:
+	_spawn_player(multiplayer.get_unique_id())
+
+
+func _on_player_connected(id: int) -> void:
+	print("hi, ", id, "!")
+	_spawn_player(id)
 
 
 func _on_player_disconnected(id: int) -> void:

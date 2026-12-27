@@ -1,5 +1,3 @@
-#include <unordered_set>
-
 #include <gdextension_interface.h>
 #include <godot_cpp/classes/engine.hpp>
 #include <godot_cpp/classes/mutex.hpp>
@@ -8,9 +6,8 @@
 #include <godot_cpp/godot.hpp>
 #include <godot_cpp/variant/string_name.hpp>
 
+#include <NutBlast-godot.hpp>
 #include <NutBlast.h>
-
-#include "NutBlast-godot.hpp"
 
 void NutBlastPeer::idgaf(int max_players, bool unlisted) {
     NutBlast_IDGAF({.max_players = max_players, .unlisted = unlisted});
@@ -79,9 +76,12 @@ bool NutBlastSingleton::is_relayed(int peer) const {
     return false;
 }
 
+static NutBlastPeer* UNSAFE_PEER = nullptr;
+
 NutBlastPeer::NutBlastPeer() {}
 
 void NutBlastPeer::_close() {
+    UNSAFE_PEER = nullptr;
     NutBlast_Disconnect();
 }
 
@@ -91,30 +91,35 @@ void NutBlastPeer::_disconnect_peer(int p_peer, bool) {
 }
 
 void NutBlastPeer::_poll() {
+    UNSAFE_PEER = this;
+
+    NutBlast_OnReady([]() {
+        if (UNSAFE_PEER != nullptr)
+            UNSAFE_PEER->emit_signal("p2p_ready");
+    });
+
+    NutBlast_OnPlayerJoined([](NutBlast_PlayerID id) {
+        if (UNSAFE_PEER != nullptr)
+            UNSAFE_PEER->emit_signal("peer_connected", nb2godot(id));
+    });
+
+    NutBlast_OnPlayerLeft([](NutBlast_PlayerID id, NutBlast_Reason) {
+        if (UNSAFE_PEER != nullptr)
+            UNSAFE_PEER->emit_signal("peer_disconnected", nb2godot(id));
+    });
+
     NutBlast_Update();
 
-    std::unordered_set<int> current_peers(NUTBLAST_MAX_PLAYERS);
-
-    for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
-        current_peers.insert(nb2godot(*ptr));
-
-    for (const auto& peer : godot_peers)
-        if (!current_peers.contains(peer))
-            emit_signal("peer_disconnected", peer);
-
-    for (const auto& peer : current_peers)
-        if (!godot_peers.contains(peer))
-            emit_signal("peer_connected", peer);
-
-    godot_peers = std::move(current_peers);
+    UNSAFE_PEER = nullptr;
+    NutBlast_OnPlayerLeft(nullptr);
+    NutBlast_OnPlayerJoined(nullptr);
+    NutBlast_OnReady(nullptr);
 
     for (NutBlast_ChannelID channel = 0; channel < NUTBLAST_MAX_CHANNELS; channel++) {
         NutBlast_Message msg = {0};
 
         while (NutBlast_NextMessage(channel, &msg)) {
-            const auto id = nb2godot(msg.from);
-
-            if (!godot_peers.contains(id))
+            if (!NutBlast_IsPlayerInLobby(msg.from))
                 continue;
 
             std::vector<uint8_t> data(msg.size);
@@ -125,7 +130,7 @@ void NutBlastPeer::_poll() {
             incoming.push_back({
                 .data = std::move(data),
                 .channel = channel,
-                .from = id,
+                .from = nb2godot(msg.from),
             });
         }
     }
@@ -283,6 +288,8 @@ godot::String NutBlastSingleton::get_field_player_name() const {
 
 void NutBlastPeer::_bind_methods() {
     using namespace godot;
+
+    ClassDB::add_signal("NutBlastPeer", godot::MethodInfo("p2p_ready"));
 
     ClassDB::bind_method(D_METHOD("join", "lobby_id"), &NutBlastPeer::join);
     ClassDB::bind_method(D_METHOD("host", "max_players", "unlisted"), &NutBlastPeer::host, DEFVAL(false));

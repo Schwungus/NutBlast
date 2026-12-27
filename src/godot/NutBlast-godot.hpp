@@ -1,7 +1,6 @@
 #pragma once
 
 #include <deque>
-#include <unordered_set>
 #include <vector>
 
 #include <godot_cpp/classes/multiplayer_peer_extension.hpp>
@@ -20,7 +19,6 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     Message current_packet;
     int target_peer, transfer_channel;
     godot::MultiplayerPeer::TransferMode transfer_mode;
-    std::unordered_set<int> godot_peers;
 
   protected:
     static void _bind_methods();
