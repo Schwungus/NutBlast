@@ -32,15 +32,6 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     void host(int max_players, bool listed);
     void idgaf(int max_players, bool listed);
 
-    bool is_connecting() const;
-    bool is_online() const;
-    bool is_ready() const;
-
-    bool is_relayed(int peer) const;
-
-    int get_master() const;
-    bool is_master() const;
-
     void _close() override;
     void _disconnect_peer(int p_peer, bool p_force) override;
     void _poll() override;
@@ -72,4 +63,18 @@ class NutBlastSingleton : public godot::Object {
     ~NutBlastSingleton();
 
     void init(const godot::String& game_id);
+
+    // getters for reexported "constants" (they're actually just read-only properties)
+    godot::String get_field_lobby_name() const;
+    godot::String get_field_player_name() const;
+
+    bool is_connecting() const;
+    bool is_online() const;
+    bool is_ready() const;
+
+    int get_player_id() const;
+    bool is_relayed(int peer) const;
+
+    int get_master() const;
+    bool is_master() const;
 };

@@ -37,15 +37,15 @@ void NutBlastPeer::host(int max_players, bool unlisted) {
     NutBlast_Host({.max_players = max_players, .unlisted = unlisted});
 }
 
-bool NutBlastPeer::is_connecting() const {
+bool NutBlastSingleton::is_connecting() const {
     return NutBlast_IsConnecting();
 }
 
-bool NutBlastPeer::is_online() const {
+bool NutBlastSingleton::is_online() const {
     return NutBlast_IsOnline();
 }
 
-bool NutBlastPeer::is_ready() const {
+bool NutBlastSingleton::is_ready() const {
     return NutBlast_IsReady();
 }
 
@@ -70,15 +70,19 @@ int NutBlastPeer::_get_unique_id() const {
     return nb2godot(NutBlast_GetPlayerID());
 }
 
-int NutBlastPeer::get_master() const {
+int NutBlastSingleton::get_player_id() const {
+    return nb2godot(NutBlast_GetPlayerID());
+}
+
+int NutBlastSingleton::get_master() const {
     return nb2godot(NutBlast_GetMasterID());
 }
 
-bool NutBlastPeer::is_master() const {
-    return get_master() == _get_unique_id();
+bool NutBlastSingleton::is_master() const {
+    return get_master() == get_player_id();
 }
 
-bool NutBlastPeer::is_relayed(int peer) const {
+bool NutBlastSingleton::is_relayed(int peer) const {
     for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
         if (nb2godot(*ptr) == peer)
             return NutBlast_IsPlayerConnectionRelayed(*ptr);
@@ -239,9 +243,9 @@ godot::MultiplayerPeer::TransferMode NutBlastPeer::_get_packet_mode() const {
 godot::MultiplayerPeer::ConnectionStatus NutBlastPeer::_get_connection_status() const {
     using godot::MultiplayerPeer;
 
-    if (is_ready())
+    if (NutBlast_IsReady())
         return ConnectionStatus::CONNECTION_CONNECTED;
-    else if (is_online() || is_connecting())
+    else if (NutBlast_IsOnline() || NutBlast_IsConnecting())
         return ConnectionStatus::CONNECTION_CONNECTING;
     else
         return ConnectionStatus::CONNECTION_DISCONNECTED;
@@ -271,27 +275,45 @@ void NutBlastSingleton::init(const godot::String& game_id) {
     });
 }
 
+godot::String NutBlastSingleton::get_field_lobby_name() const {
+    return NUTBLAST_FIELD_LOBBY_NAME;
+}
+
+godot::String NutBlastSingleton::get_field_player_name() const {
+    return NUTBLAST_FIELD_PLAYER_NAME;
+}
+
 void NutBlastPeer::_bind_methods() {
     using namespace godot;
 
     ClassDB::bind_method(D_METHOD("join", "lobby_id"), &NutBlastPeer::join);
     ClassDB::bind_method(D_METHOD("host", "max_players", "unlisted"), &NutBlastPeer::host, DEFVAL(false));
     ClassDB::bind_method(D_METHOD("idgaf", "max_players", "unlisted"), &NutBlastPeer::idgaf, DEFVAL(false));
-
-    ClassDB::bind_method(D_METHOD("is_connecting"), &NutBlastPeer::is_connecting);
-    ClassDB::bind_method(D_METHOD("is_online"), &NutBlastPeer::is_online);
-    ClassDB::bind_method(D_METHOD("is_ready"), &NutBlastPeer::is_ready);
-
-    ClassDB::bind_method(D_METHOD("is_relayed", "peer"), &NutBlastPeer::is_relayed);
-
-    ClassDB::bind_method(D_METHOD("get_master"), &NutBlastPeer::get_master);
-    ClassDB::bind_method(D_METHOD("is_master"), &NutBlastPeer::is_master);
 }
 
 void NutBlastSingleton::_bind_methods() {
     using namespace godot;
 
     ClassDB::bind_method(D_METHOD("init", "game_id"), &NutBlastSingleton::init);
+
+    ClassDB::bind_method(D_METHOD("get_field_lobby_name"), &NutBlastSingleton::get_field_lobby_name);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "FIELD_LOBBY_NAME"), "", "get_field_lobby_name");
+
+    ClassDB::bind_method(D_METHOD("get_field_player_name"), &NutBlastSingleton::get_field_player_name);
+    ADD_PROPERTY(PropertyInfo(Variant::STRING, "FIELD_PLAYER_NAME"), "", "get_field_player_name");
+
+    ClassDB::bind_method(D_METHOD("is_connecting"), &NutBlastSingleton::is_connecting);
+    ClassDB::bind_method(D_METHOD("is_online"), &NutBlastSingleton::is_online);
+    ClassDB::bind_method(D_METHOD("is_ready"), &NutBlastSingleton::is_ready);
+
+    ClassDB::bind_method(D_METHOD("get_player_id"), &NutBlastSingleton::get_player_id);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "player_id"), "", "get_player_id");
+
+    ClassDB::bind_method(D_METHOD("get_master"), &NutBlastSingleton::get_master);
+    ADD_PROPERTY(PropertyInfo(Variant::INT, "master"), "", "get_master");
+
+    ClassDB::bind_method(D_METHOD("is_master"), &NutBlastSingleton::is_master);
+    ClassDB::bind_method(D_METHOD("is_relayed", "peer"), &NutBlastSingleton::is_relayed);
 }
 
 static NutBlastSingleton* singleton = nullptr;
