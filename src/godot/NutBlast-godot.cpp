@@ -12,17 +12,6 @@
 
 #include "NutBlast-godot.hpp"
 
-static void nb_logger(NutBlast_LogLevel level, const char* line) {
-    switch (level) {
-    case NB_LogError:
-        godot::print_error(line);
-        break;
-    default:
-        godot::print_line(line);
-        break;
-    }
-}
-
 void NutBlastPeer::idgaf(int max_players, bool unlisted) {
     NutBlast_IDGAF({.max_players = max_players, .unlisted = unlisted});
 }
@@ -260,12 +249,25 @@ int NutBlastPeer::_get_max_packet_size() const {
 }
 
 NutBlastSingleton::NutBlastSingleton() {
-    NutBlast_SetLogger(nb_logger);
+    if (godot::Engine::get_singleton()->is_editor_hint())
+        return;
+
     NutBlast_SetLogLevel(NB_LogInfo);
+    NutBlast_SetLogger([](NutBlast_LogLevel level, const char* line) {
+        switch (level) {
+        case NB_LogError:
+            godot::print_error(line);
+            break;
+        default:
+            godot::print_line(line);
+            break;
+        }
+    });
 }
 
 NutBlastSingleton::~NutBlastSingleton() {
-    NutBlast_Cleanup();
+    if (!godot::Engine::get_singleton()->is_editor_hint())
+        NutBlast_Cleanup();
 }
 
 void NutBlastSingleton::init(const godot::String& game_id) {
