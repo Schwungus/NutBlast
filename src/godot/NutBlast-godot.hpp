@@ -20,7 +20,7 @@ class NutBlastPeer : public godot::MultiplayerPeerExtension {
     Message current_packet;
     int target_peer, transfer_channel;
     godot::MultiplayerPeer::TransferMode transfer_mode;
-    std::unordered_set<NutBlast_PlayerID> last_known_peers;
+    std::unordered_set<int> last_known_peers;
 
   protected:
     static void _bind_methods();
@@ -59,9 +59,6 @@ class NutBlastSingleton : public godot::Object {
     static void _bind_methods();
 
   public:
-    NutBlastSingleton();
-    ~NutBlastSingleton();
-
     void init(const godot::String& game_id);
 
     // getters for reexported "constants" (they're actually just read-only properties)

@@ -913,8 +913,10 @@ extern "C" void NutBlast_Disconnect() {
     const auto reason = disconnection_reason;
     disconnection_reason = ByeReason::OK;
 
-    info("NutBlaster out! {} ({})", reason.msg, reason.code);
-    on_disconnected(reason); // TODO: maybe NOT fire this in the lobby-listing mode?
+    if (init) {
+        info("NutBlaster out! {} ({})", reason.msg, reason.code);
+        on_disconnected(reason); // TODO: maybe NOT fire this in the lobby-listing mode?
+    }
 
     our_birth = 0;
     listing_limit = 0;
@@ -1343,7 +1345,9 @@ extern "C" void NutBlast_SleepMS(int _ms) {
 
 extern "C" void NutBlast_Cleanup() {
     NutBlast_Disconnect();
-    rtc::Cleanup().wait();
+
+    if (NutBlast::init)
+        rtc::Cleanup().wait();
 }
 
 extern "C" NutBlast_Nanos NutBlast_GetPlayerBirth(NutBlast_PlayerID pid) {

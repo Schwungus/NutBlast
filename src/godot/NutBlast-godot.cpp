@@ -110,18 +110,18 @@ void NutBlastPeer::_poll() {
         }
     }
 
-    std::unordered_set<NutBlast_PlayerID> current_peers(NUTBLAST_MAX_PLAYERS);
+    std::unordered_set<int> current_peers(NUTBLAST_MAX_PLAYERS);
 
     for (auto ptr = NutBlast_ListPlayers(); *ptr; ptr++)
-        current_peers.insert(*ptr);
+        current_peers.insert(nb2godot(*ptr));
 
-    for (const auto& id : current_peers)
-        if (!last_known_peers.contains(id))
-            emit_signal("peer_connected", nb2godot(id));
+    for (const auto& peer : last_known_peers)
+        if (!current_peers.contains(peer))
+            emit_signal("peer_disconnected", peer);
 
-    for (const auto& id : last_known_peers)
-        if (!current_peers.contains(id))
-            emit_signal("peer_disconnected", nb2godot(id));
+    for (const auto& peer : current_peers)
+        if (!last_known_peers.contains(peer))
+            emit_signal("peer_connected", peer);
 
     last_known_peers = std::move(current_peers);
 }
@@ -248,11 +248,9 @@ int NutBlastPeer::_get_max_packet_size() const {
     return NUTBLAST_MAX_MESSAGE_SIZE;
 }
 
-NutBlastSingleton::NutBlastSingleton() {
-    if (godot::Engine::get_singleton()->is_editor_hint())
-        return;
-
+void NutBlastSingleton::init(const godot::String& game_id) {
     NutBlast_SetLogLevel(NB_LogInfo);
+
     NutBlast_SetLogger([](NutBlast_LogLevel level, const char* line) {
         switch (level) {
         case NB_LogError:
@@ -263,14 +261,7 @@ NutBlastSingleton::NutBlastSingleton() {
             break;
         }
     });
-}
 
-NutBlastSingleton::~NutBlastSingleton() {
-    if (!godot::Engine::get_singleton()->is_editor_hint())
-        NutBlast_Cleanup();
-}
-
-void NutBlastSingleton::init(const godot::String& game_id) {
     NutBlast_Init({
         .game_id = game_id.ascii().get_data(),
         .max_channels = NUTBLAST_MAX_CHANNELS,
@@ -327,10 +318,12 @@ static void initialize(godot::ModuleInitializationLevel p_level) {
         return;
 
     ClassDB::register_class<NutBlastPeer>();
-
     ClassDB::register_class<NutBlastSingleton>();
-    singleton = memnew(NutBlastSingleton);
-    Engine::get_singleton()->register_singleton("NutBlast", singleton);
+
+    if (singleton == nullptr) {
+        singleton = memnew(NutBlastSingleton);
+        Engine::get_singleton()->register_singleton("NutBlast", singleton);
+    }
 }
 
 static void terminate(godot::ModuleInitializationLevel p_level) {
@@ -340,8 +333,11 @@ static void terminate(godot::ModuleInitializationLevel p_level) {
         return;
 
     Engine::get_singleton()->unregister_singleton("NutBlast");
-    memdelete(singleton);
-    singleton = nullptr;
+
+    if (singleton != nullptr) {
+        memdelete(singleton);
+        singleton = nullptr;
+    }
 }
 
 extern "C" GDExtensionBool GDE_EXPORT NutBlast_godot_init(GDExtensionInterfaceGetProcAddress p_get_proc_address,
