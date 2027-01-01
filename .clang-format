@@ -24,6 +24,7 @@ AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 AllowShortLambdasOnASingleLine: Empty
 AlwaysBreakAfterReturnType: None
+BreakTemplateDeclarations: Yes
 IndentCaseBlocks: false
 IndentCaseLabels: false
 IndentExternBlock: Indent

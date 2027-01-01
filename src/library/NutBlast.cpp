@@ -58,7 +58,8 @@ extern "C" {
 }
 
 namespace NutBlast {
-    template <typename... Args> class Callback {
+    template <typename... Args>
+    class Callback {
         std::function<void(Args...)> fn = nullptr;
 
       public:
@@ -108,7 +109,8 @@ namespace NutBlast {
         constexpr const NutBlast_Nanos ping = ns::second, sdp_timeout = 7 * ns::second;
     };
 
-    template <typename T> class Locked {
+    template <typename T>
+    class Locked {
         std::mutex mutex;
         T value;
 
@@ -138,7 +140,8 @@ namespace NutBlast {
         }
     };
 
-    template <typename T> T copy_and_clear(T& obj) {
+    template <typename T>
+    T copy_and_clear(T& obj) {
         auto copy = obj;
         obj.clear();
         return copy;
@@ -343,15 +346,18 @@ namespace NutBlast {
         }
     }
 
-    template <typename... Args> inline void info(std::format_string<Args...> fmt, Args&&... args) {
+    template <typename... Args>
+    inline void info(std::format_string<Args...> fmt, Args&&... args) {
         log<NB_LogInfo>(fmt, std::forward<Args>(args)...);
     }
 
-    template <typename... Args> inline void error(std::format_string<Args...> fmt, Args&&... args) {
+    template <typename... Args>
+    inline void error(std::format_string<Args...> fmt, Args&&... args) {
         log<NB_LogError>(fmt, std::forward<Args>(args)...);
     }
 
-    template <typename... Args> inline void trace(std::format_string<Args...> fmt, Args&&... args) {
+    template <typename... Args>
+    inline void trace(std::format_string<Args...> fmt, Args&&... args) {
         log<NB_LogTrace>(fmt, std::forward<Args>(args)...);
     }
 
@@ -506,7 +512,8 @@ namespace NutBlast {
         friend type get(IdMember);
     };
 
-    template <typename Tag, typename Tag::type M> struct Rob {
+    template <typename Tag, typename Tag::type M>
+    struct Rob {
         friend typename Tag::type get(Tag) {
             return M;
         }
