@@ -9,3 +9,7 @@ script = ExtResource("1_80nbo")
 points = PackedVector2Array(300, 0, 0, 0, 0, 300)
 
 [node name="Players" type="Node2D" parent="." unique_id=1583211422]
+
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=270866366]
+spawn_path = NodePath("../Players")
+spawn_limit = 16

@@ -89,6 +89,7 @@ namespace NutBlast {
 MakeCb(OnArrived, on_arrived);
 MakeCb(OnReady, on_ready);
 MakeCb(OnDisconnected, on_disconnected, NutBlast_Reason);
+MakeCb(OnPlayerReady, on_player_ready, NutBlast_PlayerID);
 MakeCb(OnPlayerJoined, on_player_joined, NutBlast_PlayerID);
 MakeCb(OnPlayerLeft, on_player_left, NutBlast_PlayerID, NutBlast_Reason);
 MakeCb(OnLobbiesFound, on_lobbies_found, const NutBlast_Lobby*, size_t);
@@ -1099,10 +1100,10 @@ extern "C" void NutBlast_Update() {
                 on_player_joined(id);
             }
 
-            // TODO: add an event handler for player readiness?
             if (player->is_ready() && player->fire_ready) {
                 const char* proto = NutBlast_IsPlayerConnectionRelayed(id) ? "TURN" : "STUN";
                 info("ID={} connection established! ({})", id, proto);
+                on_player_ready(id);
             }
 
             player->drain_incoming_offers_and_candidates();

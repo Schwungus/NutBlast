@@ -49,7 +49,9 @@ static inline int32_t birth2godot(NutBlast_Nanos birth) {
 // END LLM SLOP
 
 static inline int32_t nb2godot(NutBlast_PlayerID id) {
-    return birth2godot(NutBlast_GetPlayerBirth(id));
+    // godot's netcode expects a persistent peer=1 to be available for `MultiplayerSpawner` and
+    // `MultiplayerSynchronizer` to work. if you need your REAL unique identifier, take `NutBlast.player_id`.
+    return id == NutBlast_GetMasterID() ? 1 : birth2godot(NutBlast_GetPlayerBirth(id));
 }
 
 int NutBlastPeer::_get_unique_id() const {
@@ -65,7 +67,7 @@ int NutBlastSingleton::get_master() const {
 }
 
 bool NutBlastSingleton::is_master() const {
-    return get_master() == get_player_id();
+    return NutBlast_GetMasterID() == NutBlast_GetPlayerID();
 }
 
 bool NutBlastSingleton::is_relayed(int peer) const {
@@ -78,7 +80,8 @@ bool NutBlastSingleton::is_relayed(int peer) const {
 
 static NutBlastPeer* UNSAFE_PEER = nullptr;
 
-template <auto Reg, auto Fn> static constexpr auto wrap_on() {
+template <auto Reg, auto Fn>
+static inline void unsafe_peer_on() {
     Reg([](auto... args) {
         if (UNSAFE_PEER != nullptr)
             Fn(args...);
@@ -100,28 +103,28 @@ void NutBlastPeer::_disconnect_peer(int p_peer, bool) {
 void NutBlastPeer::_poll() {
     UNSAFE_PEER = this;
 
-    wrap_on<NutBlast_OnReady, []() {
+    unsafe_peer_on<NutBlast_OnReady, []() {
         UNSAFE_PEER->emit_signal("p2p_ready");
     }>();
 
-    wrap_on<NutBlast_OnPlayerJoined, [](NutBlast_PlayerID id) {
-        UNSAFE_PEER->emit_signal("peer_connected", nb2godot(id));
+    unsafe_peer_on<NutBlast_OnPlayerReady, [](NutBlast_PlayerID id) {
+        const auto peer = nb2godot(id);
+        UNSAFE_PEER->godot_peers.insert(peer);
+        UNSAFE_PEER->emit_signal("peer_connected", peer);
     }>();
 
-    wrap_on<NutBlast_OnPlayerLeft, [](NutBlast_PlayerID id, NutBlast_Reason) {
-        UNSAFE_PEER->emit_signal("peer_disconnected", nb2godot(id));
-    }>();
+    unsafe_peer_on<NutBlast_OnPlayerLeft, [](NutBlast_PlayerID id, NutBlast_Reason) {
+        const auto peer = nb2godot(id);
 
-    wrap_on<NutBlast_OnMasterChanged, [](NutBlast_PlayerID id) {
-        UNSAFE_PEER->emit_signal("master_changed", nb2godot(id));
+        if (UNSAFE_PEER->godot_peers.erase(peer))
+            UNSAFE_PEER->emit_signal("peer_disconnected", peer);
     }>();
 
     NutBlast_Update();
 
     UNSAFE_PEER = nullptr;
-    NutBlast_OnMasterChanged(nullptr);
     NutBlast_OnPlayerLeft(nullptr);
-    NutBlast_OnPlayerJoined(nullptr);
+    NutBlast_OnPlayerReady(nullptr);
     NutBlast_OnReady(nullptr);
 
     for (NutBlast_ChannelID channel = 0; channel < NUTBLAST_MAX_CHANNELS; channel++) {
@@ -174,34 +177,18 @@ int NutBlastPeer::_get_packet_channel() const {
 }
 
 godot::Error NutBlastPeer::_put_packet(const uint8_t* p_buffer, int32_t p_buffer_size) {
-    // LLM slop note:
-
-    // Resolve target_peer:
-    //   TARGET_PEER_BROADCAST (0) -> all connected peers
-    //   TARGET_PEER_SERVER    (1) -> the server peer
-    //   positive              -> that specific peer
-    //   negative              -> all peers except abs(peer)
-    //
-    // Then call your WebRTC transport:
-    //
-    // return transport_send(
-    //     target_peer,
-    //     p_buffer,
-    //     static_cast<size_t>(p_buffer_size),
-    //     transfer_channel,
-    //     transfer_mode
-    // );
-
-    if (target_peer == TARGET_PEER_SERVER)
-        return godot::ERR_DOES_NOT_EXIST;
-
     for (const NutBlast_PlayerID* ptr = NutBlast_ListPlayers(); *ptr; ptr++) {
-        const auto peer = nb2godot(*ptr);
+        const auto id = *ptr;
 
-        if (peer == _get_unique_id())
+        if (id == NutBlast_GetPlayerID())
             continue;
 
-        if (target_peer != TARGET_PEER_BROADCAST) {
+        if (target_peer == 1 && id != NutBlast_GetMasterID())
+            continue;
+
+        const auto peer = nb2godot(id);
+
+        if (target_peer != TARGET_PEER_BROADCAST && target_peer != TARGET_PEER_SERVER) {
             if (target_peer < TARGET_PEER_BROADCAST && peer == -target_peer)
                 continue;
 
@@ -211,7 +198,7 @@ godot::Error NutBlastPeer::_put_packet(const uint8_t* p_buffer, int32_t p_buffer
 
         NutBlast_Send({
             .channel = static_cast<NutBlast_ChannelID>(transfer_channel),
-            .to = *ptr,
+            .to = id,
             .data = p_buffer,
             .size = static_cast<size_t>(p_buffer_size),
             .reliable = transfer_mode == TRANSFER_MODE_RELIABLE,

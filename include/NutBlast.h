@@ -217,11 +217,15 @@ void NutBlast_OnReady(void (*)(void));
 /// Registers a callback to fire when you are disconnected from the NutBlaster.
 void NutBlast_OnDisconnected(void (*)(NutBlast_Reason));
 
-/// Registers a callback to fire whenever a new player connects to your machine.
+/// Registers a callback to fire whenever a new player connects to your machine. No data channel is open yet; sending
+/// packets to this player is no-op until `NutBlast_OnPlayerReady` fires.
 void NutBlast_OnPlayerJoined(void (*)(NutBlast_PlayerID));
 
 /// Registers a callback to fire whenever a player disconnects from your machine.
 void NutBlast_OnPlayerLeft(void (*)(NutBlast_PlayerID, NutBlast_Reason));
+
+/// Registers a callback to fire whenever a data channel is established between you and another player.
+void NutBlast_OnPlayerReady(void (*)(NutBlast_PlayerID));
 
 /// Registers a callback to fire whenever `NutBlast_FindLobbies` receives a list of lobbies.
 void NutBlast_OnLobbiesFound(void (*)(const NutBlast_Lobby*, size_t));
