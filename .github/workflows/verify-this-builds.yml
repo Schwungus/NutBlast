@@ -3,7 +3,7 @@ name: Verify the C library builds across several OSes and compilers
 on:
   workflow_dispatch:
   push:
-    branches: [v1, tmp]
+    branches: [v1]
     paths:
       - .github/workflows/verify-this-builds.yml
       - CMakeLists.txt
@@ -46,7 +46,7 @@ jobs:
             godot-so-suffix: so
 
     env:
-      CACHE_BUST: 4
+      CACHE_BUST: 5
 
     steps:
       - name: Add Git to PATH (Windows)
@@ -95,7 +95,6 @@ jobs:
           restore-keys: |
             ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ matrix.build-type }}-${{ github.ref_name }}-
             ${{ env.CACHE_BUST }}-${{ matrix.name }}-${{ matrix.build-type }}-
-            ${{ env.CACHE_BUST }}-${{ matrix.name }}-
 
       - name: Configure
         shell: bash

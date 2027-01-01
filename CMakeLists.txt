@@ -27,6 +27,7 @@ endif()
 
 if(NUTBLAST_BUILD_GODOT_MODULE)
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+    set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded$<$<CONFIG:Debug>:Debug>DLL)
 endif()
 
 include(FetchContent)
