@@ -46,7 +46,7 @@ jobs:
             godot-so-suffix: so
 
     env:
-      CACHE_BUST: 3
+      CACHE_BUST: 4
 
     steps:
       - name: Add Git to PATH (Windows)
