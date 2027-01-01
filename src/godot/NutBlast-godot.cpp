@@ -78,6 +78,13 @@ bool NutBlastSingleton::is_relayed(int peer) const {
 
 static NutBlastPeer* UNSAFE_PEER = nullptr;
 
+template <auto Reg, auto Fn> static constexpr auto wrap_on() {
+    Reg([](auto... args) {
+        if (UNSAFE_PEER != nullptr)
+            Fn(args...);
+    });
+}
+
 NutBlastPeer::NutBlastPeer() {}
 
 void NutBlastPeer::_close() {
@@ -93,24 +100,26 @@ void NutBlastPeer::_disconnect_peer(int p_peer, bool) {
 void NutBlastPeer::_poll() {
     UNSAFE_PEER = this;
 
-    NutBlast_OnReady([]() {
-        if (UNSAFE_PEER != nullptr)
-            UNSAFE_PEER->emit_signal("p2p_ready");
-    });
+    wrap_on<NutBlast_OnReady, []() {
+        UNSAFE_PEER->emit_signal("p2p_ready");
+    }>();
 
-    NutBlast_OnPlayerJoined([](NutBlast_PlayerID id) {
-        if (UNSAFE_PEER != nullptr)
-            UNSAFE_PEER->emit_signal("peer_connected", nb2godot(id));
-    });
+    wrap_on<NutBlast_OnPlayerJoined, [](NutBlast_PlayerID id) {
+        UNSAFE_PEER->emit_signal("peer_connected", nb2godot(id));
+    }>();
 
-    NutBlast_OnPlayerLeft([](NutBlast_PlayerID id, NutBlast_Reason) {
-        if (UNSAFE_PEER != nullptr)
-            UNSAFE_PEER->emit_signal("peer_disconnected", nb2godot(id));
-    });
+    wrap_on<NutBlast_OnPlayerLeft, [](NutBlast_PlayerID id, NutBlast_Reason) {
+        UNSAFE_PEER->emit_signal("peer_disconnected", nb2godot(id));
+    }>();
+
+    wrap_on<NutBlast_OnMasterChanged, [](NutBlast_PlayerID id) {
+        UNSAFE_PEER->emit_signal("master_changed", nb2godot(id));
+    }>();
 
     NutBlast_Update();
 
     UNSAFE_PEER = nullptr;
+    NutBlast_OnMasterChanged(nullptr);
     NutBlast_OnPlayerLeft(nullptr);
     NutBlast_OnPlayerJoined(nullptr);
     NutBlast_OnReady(nullptr);
@@ -290,6 +299,7 @@ void NutBlastPeer::_bind_methods() {
     using namespace godot;
 
     ClassDB::add_signal("NutBlastPeer", godot::MethodInfo("p2p_ready"));
+    ClassDB::add_signal("NutBlastPeer", godot::MethodInfo("master_changed"));
 
     ClassDB::bind_method(D_METHOD("join", "lobby_id"), &NutBlastPeer::join);
     ClassDB::bind_method(D_METHOD("host", "max_players", "unlisted"), &NutBlastPeer::host, DEFVAL(false));
